@@ -455,7 +455,7 @@ export function StoryListenView({ exercise, disabled, onSubmit }: Props) {
             setActive(null);
             setResumeFrom(0);
             setDone(true);
-            onSubmit(true);
+            onSubmit(false, undefined, { skipped: true });
           }}
           className="mt-4 min-h-11 w-full touch-manipulation text-center text-sm font-semibold text-slate-500 hover:text-emerald-700 disabled:opacity-50"
         >

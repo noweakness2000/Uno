@@ -57,6 +57,8 @@ import type {
 export interface SubmitDetail {
   /** Story lines the missed questions pointed at (by line index). */
   missedLineIndices?: number[];
+  /** The learner skipped instead of answering — 0 XP, no penalty. */
+  skipped?: boolean;
 }
 
 interface CommonProps {
@@ -605,7 +607,7 @@ export function ListeningChooseView({
         disabled={disabled}
         onClick={() => {
           stopSpanishAudio();
-          onSubmit(true);
+          onSubmit(false, undefined, { skipped: true });
         }}
         className="min-h-11 w-full touch-manipulation text-center text-sm font-semibold text-slate-500 hover:text-emerald-700 disabled:opacity-50"
       >

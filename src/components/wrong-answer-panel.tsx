@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { SpeakButton } from "@/components/speak-button";
-import { CheckCircle2, XCircle, BookOpen } from "lucide-react";
+import { CheckCircle2, XCircle, BookOpen, SkipForward } from "lucide-react";
 import { cn, stripTrailingPeriod } from "@/lib/utils";
 import { looksSpanish } from "@/lib/audio";
 
@@ -10,6 +10,8 @@ interface WrongAnswerPanelProps {
   correct: boolean;
   explanation: string;
   correctAnswer?: string;
+  /** The learner skipped: neutral sheet, no verdict, no review marking. */
+  skipped?: boolean;
   onContinue: () => void;
   onOpenWordCard?: () => void;
   hasWordCard?: boolean;
@@ -19,6 +21,7 @@ export function FeedbackPanel({
   correct,
   explanation,
   correctAnswer,
+  skipped = false,
   onContinue,
   onOpenWordCard,
   hasWordCard,
@@ -30,9 +33,11 @@ export function FeedbackPanel({
       className={cn(
         "fixed inset-x-0 bottom-0 z-40 border-t px-4 pt-4 shadow-[0_-8px_30px_rgba(0,0,0,0.08)]",
         "pb-[max(1.5rem,env(safe-area-inset-bottom))] animate-slide-up",
-        correct
-          ? "border-emerald-200 bg-emerald-50"
-          : "border-rose-200 bg-rose-50"
+        skipped
+          ? "border-slate-200 bg-slate-50"
+          : correct
+            ? "border-emerald-200 bg-emerald-50"
+            : "border-rose-200 bg-rose-50"
       )}
     >
       <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
@@ -40,10 +45,12 @@ export function FeedbackPanel({
           className={cn(
             "flex items-start gap-3",
             // Wrong: a soft wobble on the header only, so the tip stays readable.
-            !correct && "animate-shake"
+            !correct && !skipped && "animate-shake"
           )}
         >
-          {correct ? (
+          {skipped ? (
+            <SkipForward className="mt-0.5 h-7 w-7 shrink-0 text-slate-500" />
+          ) : correct ? (
             <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full animate-pop-glow">
               <CheckCircle2 className="h-7 w-7 text-emerald-600" />
             </span>
@@ -54,15 +61,19 @@ export function FeedbackPanel({
             <p
               className={cn(
                 "text-lg font-bold",
-                correct ? "text-emerald-800" : "text-rose-800"
+                skipped
+                  ? "text-slate-800"
+                  : correct
+                    ? "text-emerald-800"
+                    : "text-rose-800"
               )}
             >
-              {correct ? "Nice!" : "Not quite"}
+              {skipped ? "Skipped" : correct ? "Nice!" : "Not quite"}
             </p>
             <p className="mt-1 text-sm leading-relaxed text-slate-700">
               {explanation}
             </p>
-            {!correct && correctAnswer && (
+            {!skipped && !correct && correctAnswer && (
               <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-800">
                 <span>
                   Correct answer:{" "}
@@ -73,7 +84,7 @@ export function FeedbackPanel({
                 )}
               </div>
             )}
-            {!correct && (
+            {!skipped && !correct && (
               <p className="mt-2 text-xs font-medium text-rose-700/80">
                 Marked for review — read the tip above, then keep going.
               </p>
@@ -93,7 +104,7 @@ export function FeedbackPanel({
           )}
           <Button
             className="min-h-12 flex-[2] touch-manipulation"
-            variant={correct ? "correct" : "wrong"}
+            variant={skipped ? "secondary" : correct ? "correct" : "wrong"}
             onClick={onContinue}
           >
             Continue

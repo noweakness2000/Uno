@@ -18,6 +18,10 @@ interface LessonSessionState {
   lastCorrect: boolean | null;
   lastExplanation: string;
   lastCorrectAnswer: string;
+  /** Skipped exercises this session — excluded from the Perfect bonus. */
+  skippedCount: number;
+  /** The feedback sheet currently up is for a skip, not a verdict. */
+  lastSkipped: boolean;
   finished: boolean;
   /**
    * Exercises generated during this session (e.g. a story follow-up),
@@ -40,6 +44,8 @@ interface LessonSessionState {
     correctAnswer?: string;
     /** "unsure" = the learner pressed Not sure; defaults to "certain". */
     confidence?: AnswerConfidence;
+    /** Skipped instead of answering: 0 XP, no SRS, no weak-word penalty. */
+    skipped?: boolean;
   }) => void;
   /** Advance past a Teach step — 0 XP, no wrong count, no feedback panel. */
   continueTeach: (totalExercises: number) => void;
@@ -62,6 +68,18 @@ export function withInjected(
   return out;
 }
 
+/** A finished run with no wrong answers and no skips earns the Perfect bonus. */
+export function isPerfectLesson(s: {
+  finished: boolean;
+  correctCount: number;
+  wrongCount: number;
+  skippedCount: number;
+}): boolean {
+  return (
+    s.finished && s.wrongCount === 0 && s.skippedCount === 0 && s.correctCount > 0
+  );
+}
+
 const initial = {
   lessonId: null as string | null,
   index: 0,
@@ -77,6 +95,8 @@ const initial = {
   lastCorrect: null as boolean | null,
   lastExplanation: "",
   lastCorrectAnswer: "",
+  skippedCount: 0,
+  lastSkipped: false,
   finished: false,
   injected: [] as { at: number; exercise: Exercise }[],
   playbackRate: 1 as PlaybackRate,
@@ -93,12 +113,27 @@ export const useLessonStore = create<LessonSessionState>((set, get) => ({
     wordCardIds,
     correctAnswer,
     confidence = "certain",
+    skipped = false,
   }) => {
     const ids = wordCardIds ?? [];
     const union = (a: string[], b: string[]) => Array.from(new Set([...a, ...b]));
+    if (skipped) {
+      // A skip is not a verdict: no XP, no correct/wrong count, no SRS move,
+      // no weak-word penalty — just neutral feedback and a tally for Perfect.
+      set((s) => ({
+        showFeedback: true,
+        lastCorrect: null,
+        lastSkipped: true,
+        lastExplanation: explanation,
+        lastCorrectAnswer: "",
+        skippedCount: s.skippedCount + 1,
+      }));
+      return;
+    }
     set((s) => ({
       showFeedback: true,
       lastCorrect: correct,
+      lastSkipped: false,
       lastExplanation: explanation,
       lastCorrectAnswer: correctAnswer ?? "",
       correctCount: s.correctCount + (correct ? 1 : 0),
@@ -119,13 +154,14 @@ export const useLessonStore = create<LessonSessionState>((set, get) => ({
     const { index } = get();
     const next = index + 1;
     if (next >= totalExercises) {
-      set({ finished: true, index: next, showFeedback: false });
+      set({ finished: true, index: next, showFeedback: false, lastSkipped: false });
     } else {
       set({
         index: next,
         showFeedback: false,
         lastCorrect: null,
         lastCorrectAnswer: "",
+        lastSkipped: false,
       });
     }
   },
@@ -133,13 +169,14 @@ export const useLessonStore = create<LessonSessionState>((set, get) => ({
     const { index } = get();
     const next = index + 1;
     if (next >= totalExercises) {
-      set({ showFeedback: false, finished: true, index: next });
+      set({ showFeedback: false, finished: true, index: next, lastSkipped: false });
     } else {
       set({
         showFeedback: false,
         index: next,
         lastCorrect: null,
         lastCorrectAnswer: "",
+        lastSkipped: false,
       });
     }
   },

@@ -14,7 +14,7 @@ import { TeachView } from "@/components/lesson/teach-view";
 import { getLesson, getWordCard } from "@/lib/mock-data";
 import { getCorrectAnswerDisplay } from "@/lib/correct-answer";
 import { enrichWrongExplanation } from "@/lib/feedback-coach";
-import { useLessonStore, withInjected } from "@/store/lesson-store";
+import { useLessonStore, withInjected, isPerfectLesson } from "@/store/lesson-store";
 import { useUserStore } from "@/store/user-store";
 import { exerciseLabel } from "@/lib/exercise-labels";
 import { playCorrectChime, playPerfectFanfare, playWrongTone } from "@/lib/sfx";
@@ -37,6 +37,8 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
     finished,
     correctCount,
     wrongCount,
+    skippedCount,
+    lastSkipped,
     earnedXp,
     weakWordIds,
     reinforcedWordIds,
@@ -71,7 +73,12 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
 
   // Mistake-free run. A near-miss soft retry never records a wrong answer,
   // so it still counts; replays count too — XP is motivational only.
-  const perfect = finished && wrongCount === 0 && correctCount > 0;
+  const perfect = isPerfectLesson({
+    finished,
+    correctCount,
+    wrongCount,
+    skippedCount,
+  });
   const bonusXp = perfect ? PERFECT_BONUS_XP : 0;
   const totalXp = earnedXp + bonusXp;
 
@@ -212,6 +219,17 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
               exercise={exercise}
               disabled={showFeedback}
               onSubmit={(correct, confidence, detail) => {
+                // Skip: neutral feedback, no sound, no follow-up, no penalty.
+                if (detail?.skipped) {
+                  recordAnswer({
+                    correct: false,
+                    skipped: true,
+                    explanation:
+                      "Skipped for now — no penalty. You can replay listening exercises anytime.",
+                    xp: 0,
+                  });
+                  return;
+                }
                 // The one place every exercise's verdict passes through, so
                 // the right/wrong sounds stay consistent across all types.
                 // Story-listen plays its own sound per question (like
@@ -251,9 +269,10 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
             />
           </div>
 
-          {showFeedback && lastCorrect !== null && (
+          {showFeedback && (lastCorrect !== null || lastSkipped) && (
             <FeedbackPanel
-              correct={lastCorrect}
+              correct={Boolean(lastCorrect)}
+              skipped={lastSkipped}
               explanation={lastExplanation}
               correctAnswer={lastCorrectAnswer}
               hasWordCard={Boolean(exercise.wordCardIds?.length)}
