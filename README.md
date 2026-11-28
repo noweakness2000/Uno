@@ -16,7 +16,7 @@ Explanations-first Spanish learning for Latin American Spanish. No hearts, no en
 - Spanish vocab: **carro**, **jugo**, **departamento**, **celular**, **computadora**
 - English prompts for exercises; Spanish chrome only when obvious
 - Wrong answers: short explanation + mark weak + continue
-- Listening: browser TTS stub labeled **practice audio** (prefers es-MX / es-US / es-419)
+- Listening: baked Neural2 MP3s (`public/audio/es-mx/`) via `audioSrcFor()`; browser TTS is only a fallback for text with no clip, labeled **practice audio** (prefers es-MX / es-US / es-419)
 - Wrong-answer feedback shows the **correct answer in bold**
 - Grading: accents optional; courtesy near-synonyms on translate items
 
@@ -93,7 +93,7 @@ Word-card examples are `{ es, en }` pairs — Spanish with English directly unde
 
 - True placement / diagnostic test
 - TODO: illustrated characters for lessons and onboarding
-- Real TTS / recorded audio; richer Postgres-backed content
+- Wider recorded-audio coverage; richer Postgres-backed content
 
 
 ## Auth (Google SSO)
@@ -108,7 +108,7 @@ Demo / local mode keeps working with Zustand + `localStorage` until the user sig
 | `AUTH_SECRET` | Random secret (`openssl rand -base64 32`) |
 | `AUTH_GOOGLE_ID` | Google OAuth client ID |
 | `AUTH_GOOGLE_SECRET` | Google OAuth client secret |
-| `AUTH_URL` | Canonical URL, e.g. `https://uno.rivertechnologies.app` (`trustHost` also allows LAN) |
+| `AUTH_URL` | Canonical URL, e.g. `https://learnbroto.app` (`trustHost` also allows LAN) |
 
 If `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` are missing, the app still boots; `/login` shows a config message instead of a working Google button.
 
@@ -118,10 +118,10 @@ If `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` are missing, the app still boots; `/l
 2. Configure the OAuth consent screen (External or Internal).
 3. Create credentials → **OAuth client ID** → Application type **Web application**.
 4. Authorized JavaScript origins (optional but useful):
-   - `https://uno.rivertechnologies.app`
+   - `https://learnbroto.app`
    - `http://192.168.11.100:3000`
 5. Authorized redirect URIs (required):
-   - `https://uno.rivertechnologies.app/api/auth/callback/google`
+   - `https://learnbroto.app/api/auth/callback/google`
    - `http://192.168.11.100:3000/api/auth/callback/google`
 6. Copy the client ID and secret into the Broto container env as `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`, then recreate `uno-web`.
 
