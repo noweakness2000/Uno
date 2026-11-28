@@ -403,17 +403,20 @@ export function TranslateView({
 }: CommonProps & { exercise: TranslateExercise }) {
   const [value, setValue] = useState("");
   const [nearMissUsed, setNearMissUsed] = useState(false);
+  // Opened the hint this attempt → a correct answer counts as "unsure" for SRS.
+  const [hintUsed, setHintUsed] = useState(false);
 
   useEffect(() => {
     setValue("");
     setNearMissUsed(false);
+    setHintUsed(false);
   }, [exercise.id]);
 
   const check = () => {
     const ok = exercise.acceptedAnswers.some((a) => typedAnswerMatches(a, value));
     if (ok) {
       setNearMissUsed(false);
-      onSubmit(true);
+      onSubmit(true, hintUsed ? "unsure" : "certain");
       return;
     }
     if (!nearMissUsed && isNearMissIgnoringSubjectPronouns(value, exercise.acceptedAnswers)) {
@@ -425,7 +428,7 @@ export function TranslateView({
 
   return (
     <div className="space-y-4">
-      <HintReveal hint={exercise.hint} />
+      <HintReveal key={exercise.id} hint={exercise.hint} onReveal={() => setHintUsed(true)} />
       <input
         type="text"
         value={value}
@@ -773,6 +776,8 @@ export function FillBlankView({
 }: CommonProps & { exercise: FillBlankExercise | ClozeExercise }) {
   const [value, setValue] = useState("");
   const [nearMissUsed, setNearMissUsed] = useState(false);
+  // Opened the hint this attempt → a correct answer counts as "unsure" for SRS.
+  const [hintUsed, setHintUsed] = useState(false);
   const parts = exercise.template.split("___");
   const isCloze = exercise.type === "cloze";
   const cloze = isCloze ? (exercise as ClozeExercise) : null;
@@ -795,13 +800,14 @@ export function FillBlankView({
   useEffect(() => {
     setValue("");
     setNearMissUsed(false);
+    setHintUsed(false);
   }, [exercise.id]);
 
   const check = () => {
     const ok = exercise.acceptedAnswers.some((a) => answersMatch(a, value));
     if (ok) {
       setNearMissUsed(false);
-      onSubmit(true);
+      onSubmit(true, hintUsed ? "unsure" : "certain");
       return;
     }
     if (!nearMissUsed && isNearMiss(value, exercise.acceptedAnswers)) {
@@ -854,7 +860,7 @@ export function FillBlankView({
         </span>
         {parts.slice(1).join("___")}
       </div>
-      <HintReveal hint={hintFor(exercise)} />
+      <HintReveal key={exercise.id} hint={hintFor(exercise)} onReveal={() => setHintUsed(true)} />
       <input
         type="text"
         value={value}
@@ -902,6 +908,8 @@ export function DictationView({
 }: CommonProps & { exercise: DictationExercise }) {
   const [value, setValue] = useState("");
   const [nearMissUsed, setNearMissUsed] = useState(false);
+  // Opened the hint this attempt → a correct answer counts as "unsure" for SRS.
+  const [hintUsed, setHintUsed] = useState(false);
   const voice: AudioVoice = "f";
   const src = exercise.audioSrc ?? audioSrcFor(exercise.audioText, voice);
   const rate = useLessonStore((s) => s.playbackRate);
@@ -910,6 +918,7 @@ export function DictationView({
   useEffect(() => {
     setValue("");
     setNearMissUsed(false);
+    setHintUsed(false);
   }, [exercise.id]);
 
   const play = (at: PlaybackRate = rate) => {
@@ -925,7 +934,7 @@ export function DictationView({
     const ok = exercise.acceptedAnswers.some((a) => answersMatch(a, value));
     if (ok) {
       setNearMissUsed(false);
-      onSubmit(true);
+      onSubmit(true, hintUsed ? "unsure" : "certain");
       return;
     }
     if (!nearMissUsed && isNearMiss(value, exercise.acceptedAnswers)) {
@@ -952,7 +961,7 @@ export function DictationView({
         <SpeedToggle rate={rate} onChange={changeRate} disabled={disabled} />
         <p className="text-xs text-violet-700/80">Spanish practice audio — type exactly what you hear</p>
       </div>
-      <HintReveal hint={exercise.hint} />
+      <HintReveal key={exercise.id} hint={exercise.hint} onReveal={() => setHintUsed(true)} />
       <input
         type="text"
         value={value}
@@ -1000,6 +1009,8 @@ export function ConjugateView({
 }: CommonProps & { exercise: ConjugateExercise }) {
   const [value, setValue] = useState("");
   const [nearMissUsed, setNearMissUsed] = useState(false);
+  // Opened the hint this attempt → a correct answer counts as "unsure" for SRS.
+  const [hintUsed, setHintUsed] = useState(false);
   // Set when the soft retry was a real form of the verb (wrong tense/person)
   // rather than a typo, so the message can say which.
   const [conjugateMiss, setConjugateMiss] = useState<ConjugateMiss | null>(null);
@@ -1012,13 +1023,14 @@ export function ConjugateView({
     setValue("");
     setNearMissUsed(false);
     setConjugateMiss(null);
+    setHintUsed(false);
   }, [exercise.id]);
 
   const check = () => {
     const ok = exercise.acceptedAnswers.some((a) => typedAnswerMatches(a, value));
     if (ok) {
       setNearMissUsed(false);
-      onSubmit(true);
+      onSubmit(true, hintUsed ? "unsure" : "certain");
       return;
     }
     if (!nearMissUsed) {
@@ -1066,7 +1078,7 @@ export function ConjugateView({
           Type the conjugated form for this person.
         </p>
       </div>
-      <HintReveal hint={hintFor(exercise)} />
+      <HintReveal key={exercise.id} hint={hintFor(exercise)} onReveal={() => setHintUsed(true)} />
       <input
         type="text"
         value={value}
