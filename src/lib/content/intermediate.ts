@@ -2175,7 +2175,7 @@ export const INTERMEDIATE_LESSONS: Record<string, Lesson> = {
         ["Me levanto tarde y desayuno sin prisa."],
         "Type the line you heard: Me levanto tarde y desayuno sin prisa.",
         [],
-        { hint: "Two actions joined by y. The first is a reflexive verb (it starts with me), the second is the verb for eating breakfast. It ends with a two-word phrase meaning 'without hurry.'", voice: "m", xp: 4 }
+        { hint: "Two actions are joined by y: a reflexive verb followed by a word about timing, then the verb for eating breakfast. It ends with a two-word phrase meaning 'without hurry.'", voice: "m", xp: 4 }
       ),
       {
         id: "u4l10-1",
