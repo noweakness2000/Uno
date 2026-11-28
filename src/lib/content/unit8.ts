@@ -1783,7 +1783,7 @@ export const UNIT8_LESSONS: Record<string, Lesson> = {
         ["Ana me dice: ¿Te gustaría salir el viernes?", "Ana me dice: Te gustaría salir el viernes"],
         "Type the line you heard: Ana me dice: ¿Te gustaría salir el viernes?",
         [],
-        { hint: "Ana me dice ('Ana tells me'), then the polite invite te gustaría salir el viernes.", voice: "f", xp: 4 }
+        { hint: "A person's name, an object pronoun, and a present-tense verb show that someone is telling the speaker something. The quote is a polite 'would you like' invitation to go out, ending with a day and its article.", voice: "f", xp: 4 }
       ),
       dictation(
         "u8l9-story-dict-2",
@@ -1791,7 +1791,7 @@ export const UNIT8_LESSONS: Record<string, Lesson> = {
         ["Me parece bien. ¿Qué tal si vamos al cine?", "Me parece bien. Qué tal si vamos al cine"],
         "Type the line you heard: Me parece bien. ¿Qué tal si vamos al cine?",
         [],
-        { hint: "Me parece bien (soft agreement), then the suggestion qué tal si vamos al cine.", voice: "m", xp: 4 }
+        { hint: "The first sentence is a three-word way to say 'that sounds good.' The second opens with a three-word 'how about if,' followed by a 'we' verb for going and a place to watch movies.", voice: "m", xp: 4 }
       ),
       {
         id: "u8l9-1",
@@ -2039,7 +2039,7 @@ export const UNIT8_LESSONS: Record<string, Lesson> = {
         ["Luis pregunta: ¿Quieres salir esta noche?", "Luis pregunta: Quieres salir esta noche"],
         "Type the line you heard: Luis pregunta: ¿Quieres salir esta noche?",
         [],
-        { hint: "Luis pregunta ('Luis asks'), then the casual invite quieres salir esta noche.", voice: "f", xp: 4 }
+        { hint: "A person's name and a present-tense verb for asking introduce a casual question. It combines an informal 'do you want' with the infinitive for going out and ends with a two-word phrase for 'tonight.'", voice: "f", xp: 4 }
       ),
       dictation(
         "u8l11-story-dict-2",
@@ -2047,7 +2047,7 @@ export const UNIT8_LESSONS: Record<string, Lesson> = {
         ["Gracias, pero ahora no puedo."],
         "Type the line you heard: Gracias, pero ahora no puedo.",
         [],
-        { hint: "The story's soft decline: gracias, pero, then ahora ('right now') plus the negated can-do verb.", voice: "m", xp: 4 }
+        { hint: "This polite refusal starts with a thank-you and then a word meaning 'but.' It ends with a word for 'right now' and a negative, stem-changing 'I' form of 'can.'", voice: "m", xp: 4 }
       ),
       {
         id: "u8l11-1",

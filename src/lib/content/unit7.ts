@@ -1574,7 +1574,7 @@ export const UNIT7_LESSONS: Record<string, Lesson> = {
         ["Ayer fui al centro con Ana."],
         "Type the line you heard: Ayer fui al centro con Ana.",
         [],
-        { hint: "Ayer opens it, then fui al centro (I went downtown) + con Ana.", voice: "f", xp: 4 }
+        { hint: "A one-word time marker for the day before today comes first, then an irregular past-tense verb meaning 'I went.' After that, you'll hear the destination and who came along.", voice: "f", xp: 4 }
       ),
       dictation(
         "u7l9-story-dict-2",
@@ -1582,7 +1582,7 @@ export const UNIT7_LESSONS: Record<string, Lesson> = {
         ["Comimos tacos y tomamos jugo."],
         "Type the line you heard: Comimos tacos y tomamos jugo.",
         [],
-        { hint: "Two nosotros past forms: comimos (we ate) and tomamos (we drank).", voice: "m", xp: 4 }
+        { hint: "Two past-tense 'we' actions are joined by y. Each verb is followed by one word: first a popular Mexican food, then a drink made from fruit.", voice: "m", xp: 4 }
       ),
       {
         id: "u7l9-1",
@@ -1825,7 +1825,7 @@ export const UNIT7_LESSONS: Record<string, Lesson> = {
         ["Esta mañana desayuné café en mi departamento."],
         "Type the line you heard: Esta mañana desayuné café en mi departamento.",
         [],
-        { hint: "Esta mañana opens it, then desayuné café (I had coffee for breakfast) + en mi departamento.", voice: "f", xp: 4 }
+        { hint: "A two-word phrase for 'this morning' comes before a past-tense 'I' verb for eating breakfast and what the speaker had. It ends with a three-word phrase saying this happened in the speaker's apartment.", voice: "f", xp: 4 }
       ),
       dictation(
         "u7l11-story-dict-2",
@@ -1833,7 +1833,7 @@ export const UNIT7_LESSONS: Record<string, Lesson> = {
         ["Luego fui al supermercado."],
         "Type the line you heard: Luego fui al supermercado.",
         [],
-        { hint: "Luego ('then'), then fui al supermercado (I went to the supermarket).", voice: "m", xp: 4 }
+        { hint: "A one-word connector meaning 'then' comes first, followed by an irregular past-tense verb meaning 'I went.' It ends with a place where you shop for food.", voice: "m", xp: 4 }
       ),
       {
         id: "u7l11-1",
