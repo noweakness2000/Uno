@@ -10,5 +10,8 @@ bun.lock
 .env*
 
 credentials*.json
+*credentials*.json
+*service-account*.json
+jp-home-148300-120b6b246ab8.json
 .config
 **/.config
