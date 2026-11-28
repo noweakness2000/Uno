@@ -1939,7 +1939,7 @@ export const INTERMEDIATE_LESSONS: Record<string, Lesson> = {
         ["Me despierto temprano todos los días."],
         "Type the line you heard: Me despierto temprano todos los días.",
         [],
-        { hint: "Opens with a reflexive me + the wake-up verb. Then listen for temprano (early) and the ‘every day’ phrase at the end.", voice: "f", xp: 4 }
+        { hint: "It starts with a present-tense reflexive verb for waking up, followed by one word about timing. It ends with a three-word phrase meaning 'every day.'", voice: "f", xp: 4 }
       ),
       dictation(
         "u4l8-story-dict-2",
@@ -1947,7 +1947,7 @@ export const INTERMEDIATE_LESSONS: Record<string, Lesson> = {
         ["Me levanto y me ducho por la mañana."],
         "Type the line you heard: Me levanto y me ducho por la mañana.",
         [],
-        { hint: "Two reflexive actions joined by y — getting up, then showering — and a time-of-day phrase to finish.", voice: "m", xp: 4 }
+        { hint: "Two reflexive actions, getting out of bed and then showering, are joined by y. A three-word phrase at the end tells you the part of the day.", voice: "m", xp: 4 }
       ),
       {
         id: "u4l8-1",
@@ -2167,7 +2167,7 @@ export const INTERMEDIATE_LESSONS: Record<string, Lesson> = {
         ["El fin de semana no voy a la oficina."],
         "Type the line you heard: El fin de semana no voy a la oficina.",
         [],
-        { hint: "Starts with the weekend phrase. Listen for the no just before the yo form of ir, then a la + a workplace.", voice: "f", xp: 4 }
+        { hint: "A four-word phrase meaning 'on the weekend' comes before a negative statement with the irregular verb for going, in the present-tense 'I' form. It ends with the workplace the speaker is staying away from.", voice: "f", xp: 4 }
       ),
       dictation(
         "u4l10-story-dict-2",
@@ -2175,7 +2175,7 @@ export const INTERMEDIATE_LESSONS: Record<string, Lesson> = {
         ["Me levanto tarde y desayuno sin prisa."],
         "Type the line you heard: Me levanto tarde y desayuno sin prisa.",
         [],
-        { hint: "Getting up + the opposite of temprano, then y, breakfast as a verb, and sin prisa — ‘without hurry’.", voice: "m", xp: 4 }
+        { hint: "Two actions are joined by y: a reflexive verb followed by a word about timing, then the verb for eating breakfast. It ends with a two-word phrase meaning 'without hurry.'", voice: "m", xp: 4 }
       ),
       {
         id: "u4l10-1",

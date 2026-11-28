@@ -1440,7 +1440,7 @@ export const UNIT6_LESSONS: Record<string, Lesson> = {
         ["Disculpe, ¿dónde está la estación de metro?", "Disculpe, dónde está la estación de metro"],
         "Type the line you heard: Disculpe, ¿dónde está la estación de metro?",
         [],
-        { hint: "Disculpe, then dónde está + la estación de metro (the metro station).", voice: "f", xp: 4 }
+        { hint: "A one-word polite opener comes before a 'where is' question that uses estar. It ends with a four-word phrase, including the article, for a subway station.", voice: "f", xp: 4 }
       ),
       dictation(
         "u6l9-story-dict-2",
@@ -1448,7 +1448,7 @@ export const UNIT6_LESSONS: Record<string, Lesson> = {
         ["Está cerca. Sigue todo recto dos cuadras."],
         "Type the line you heard: Está cerca. Sigue todo recto dos cuadras.",
         [],
-        { hint: "Está cerca ('it's nearby'), then sigue todo recto dos cuadras ('keep going straight two blocks').", voice: "m", xp: 4 }
+        { hint: "The first sentence is just a form of estar plus a word saying the place is close. The second is an informal command to keep going, then a two-word phrase for 'straight ahead' and a distance counted in blocks.", voice: "m", xp: 4 }
       ),
       {
         id: "u6l9-1",
@@ -1713,7 +1713,7 @@ export const UNIT6_LESSONS: Record<string, Lesson> = {
         ["Disculpe, ¿tiene un mapa?", "Disculpe, tiene un mapa"],
         "Type the line you heard: Disculpe, ¿tiene un mapa?",
         [],
-        { hint: "Disculpe, then tiene (usted) + un mapa.", voice: "f", xp: 4 }
+        { hint: "A one-word polite attention-getter comes first. Then a short question uses the formal 'you' form of the verb for having to ask about a map.", voice: "f", xp: 4 }
       ),
       dictation(
         "u6l11-story-dict-2",
@@ -1721,7 +1721,7 @@ export const UNIT6_LESSONS: Record<string, Lesson> = {
         ["Sí. Su hotel está cerca del centro."],
         "Type the line you heard: Sí. Su hotel está cerca del centro.",
         [],
-        { hint: "Sí, then su hotel está cerca del centro (near downtown).", voice: "m", xp: 4 }
+        { hint: "After a one-word 'yes,' a new sentence starts with a formal 'your' and names the place where the listener is staying. It uses estar and ends with a three-word phrase meaning 'near downtown.'", voice: "m", xp: 4 }
       ),
       cloze(
         "u6l11-cloze-1",

@@ -1562,7 +1562,7 @@ export const UNIT5_LESSONS: Record<string, Lesson> = {
         ["Entramos a un restaurante cerca del centro."],
         "Type the line you heard: Entramos a un restaurante cerca del centro.",
         [],
-        { hint: "Entramos (we go in / we enter â€” present, like the rest of the story) + a un restaurante + cerca del centro ('near downtown').", voice: "f", xp: 4 }
+        { hint: "A present-tense 'we' verb for going inside is followed by a type of place where you eat. It ends with a three-word phrase meaning 'near downtown.'", voice: "f", xp: 4 }
       ),
       dictation(
         "u5l9-story-dict-2",
@@ -1570,7 +1570,7 @@ export const UNIT5_LESSONS: Record<string, Lesson> = {
         ["Disculpe, ¿me puede traer un menú?", "Disculpe, me puede traer un menú"],
         "Type the line you heard: Disculpe, ¿me puede traer un menú?",
         [],
-        { hint: "Opens with the polite disculpe, then me puede traer ('could you bring me') + un menú.", voice: "m", xp: 4 }
+        { hint: "After a one-word polite 'excuse me,' a formal request combines an object pronoun, a form of 'can,' and the infinitive for bringing. It ends by asking for the list of dishes.", voice: "m", xp: 4 }
       ),
       {
         id: "u5l9-1",
@@ -1838,7 +1838,7 @@ export const UNIT5_LESSONS: Record<string, Lesson> = {
         ["Hola, ¿cómo estás? ¿Quieres un café?", "Hola, cómo estás Quieres un café"],
         "Type the line you heard: Hola, ¿cómo estás? ¿Quieres un café?",
         [],
-        { hint: "A greeting and how-are-you, then quieres ('do you want') + un café.", voice: "f", xp: 4 }
+        { hint: "You'll hear a one-word greeting, an informal 'how are you?' question, and then an informal offer. The offer uses a stem-changing verb for wanting, followed by a drink.", voice: "f", xp: 4 }
       ),
       dictation(
         "u5l11-story-dict-2",
@@ -1846,7 +1846,7 @@ export const UNIT5_LESSONS: Record<string, Lesson> = {
         ["Sí, me gusta el café con leche."],
         "Type the line you heard: Sí, me gusta el café con leche.",
         [],
-        { hint: "Sí, then me gusta + el café con leche ('coffee with milk').", voice: "m", xp: 4 }
+        { hint: "After a one-word 'yes,' the speaker uses the gustar pattern, where the thing liked is the subject. That subject is an article followed by a three-word name for coffee with milk.", voice: "m", xp: 4 }
       ),
       {
         id: "u5l11-1",
