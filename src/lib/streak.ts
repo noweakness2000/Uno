@@ -52,11 +52,12 @@ export function effectiveDailyXp(user: DailyXpFields, now = new Date()): number 
  */
 export function applyStreakRollover<T extends StreakFields>(
   user: T,
-  now = new Date()
+  todayOrNow: string | Date = new Date()
 ): T {
-  const today = localDateKey(now);
+  const today =
+    typeof todayOrNow === "string" ? todayOrNow : localDateKey(todayOrNow);
   const last = user.lastStreakDate || "";
-  if (last === today) return user;
+  if (last && last >= today) return user;
   if (last && last === shiftDateKey(today, -1)) {
     if (user.dailyXp === 0) return user;
     return { ...user, dailyXp: 0 };
@@ -92,33 +93,37 @@ export function applyLessonDay(
  * Pick streak/dailyXp from the newer calendar day.
  * Same day: take the higher counters. Never revive a broken streak via max().
  */
-export function mergeStreakFields(a: StreakFields, b: StreakFields): StreakFields {
+export function mergeStreakFields(
+  a: StreakFields,
+  b: StreakFields,
+  today?: string | Date | null
+): StreakFields {
   const da = a.lastStreakDate || "";
   const db = b.lastStreakDate || "";
+  let merged: StreakFields;
   if (da && db) {
-    if (da > db)
-      return applyStreakRollover({
-        streak: a.streak,
-        dailyXp: a.dailyXp,
+    if (da > db) {
+      merged = { streak: a.streak, dailyXp: a.dailyXp, lastStreakDate: da };
+    } else if (db > da) {
+      merged = { streak: b.streak, dailyXp: b.dailyXp, lastStreakDate: db };
+    } else {
+      merged = {
+        streak: Math.max(a.streak, b.streak),
+        dailyXp: Math.max(a.dailyXp, b.dailyXp),
         lastStreakDate: da,
-      });
-    if (db > da)
-      return applyStreakRollover({
-        streak: b.streak,
-        dailyXp: b.dailyXp,
-        lastStreakDate: db,
-      });
-    return applyStreakRollover({
+      };
+    }
+  } else if (da) {
+    merged = { streak: a.streak, dailyXp: a.dailyXp, lastStreakDate: da };
+  } else if (db) {
+    merged = { streak: b.streak, dailyXp: b.dailyXp, lastStreakDate: db };
+  } else {
+    merged = {
       streak: Math.max(a.streak, b.streak),
       dailyXp: Math.max(a.dailyXp, b.dailyXp),
-      lastStreakDate: da,
-    });
+      lastStreakDate: null,
+    };
   }
-  if (da) return applyStreakRollover({ streak: a.streak, dailyXp: a.dailyXp, lastStreakDate: da });
-  if (db) return applyStreakRollover({ streak: b.streak, dailyXp: b.dailyXp, lastStreakDate: db });
-  return applyStreakRollover({
-    streak: Math.max(a.streak, b.streak),
-    dailyXp: Math.max(a.dailyXp, b.dailyXp),
-    lastStreakDate: null,
-  });
+  if (today === null) return merged;
+  return applyStreakRollover(merged, today ?? new Date());
 }

@@ -10,7 +10,7 @@ import {
   type StartingLevel,
   type SyncDirtyField,
 } from "@/lib/types";
-import { mergeStreakFields } from "@/lib/streak";
+import { localDateKey, mergeStreakFields } from "@/lib/streak";
 
 const DEBOUNCE_MS = 750;
 
@@ -24,6 +24,7 @@ type ProgressPayload = {
   dailyGoal?: number;
   dailyXp: number;
   lastStreakDate: string | null;
+  localDate?: string;
   /** The placement trio travels together, only when "placement" is dirty. */
   startingLevel?: StartingLevel;
   skippedUnitIds?: string[];
@@ -51,6 +52,7 @@ function buildProgressPayload(
     streak: user.streak,
     dailyXp: user.dailyXp,
     lastStreakDate: user.lastStreakDate ?? null,
+    localDate: localDateKey(),
     onboardingComplete: user.onboardingComplete,
     completedLessonIds: user.completedLessonIds,
     weakWordIds: user.weakWordIds,
@@ -177,14 +179,18 @@ function applyMergedProgress(
           !dirty.has("dailyGoal") && typeof p.dailyGoal === "number"
             ? p.dailyGoal
             : s.user.dailyGoal,
-        ...mergeStreakFields(s.user, {
-          streak: typeof p.streak === "number" ? p.streak : s.user.streak,
-          dailyXp: typeof p.dailyXp === "number" ? p.dailyXp : s.user.dailyXp,
-          lastStreakDate:
-            p.lastStreakDate !== undefined
-              ? p.lastStreakDate
-              : s.user.lastStreakDate,
-        }),
+        ...mergeStreakFields(
+          s.user,
+          {
+            streak: typeof p.streak === "number" ? p.streak : s.user.streak,
+            dailyXp: typeof p.dailyXp === "number" ? p.dailyXp : s.user.dailyXp,
+            lastStreakDate:
+              p.lastStreakDate !== undefined
+                ? p.lastStreakDate
+                : s.user.lastStreakDate,
+          },
+          localDateKey()
+        ),
         startingLevel:
           !dirty.has("placement") && isStartingLevel(p.startingLevel)
             ? p.startingLevel

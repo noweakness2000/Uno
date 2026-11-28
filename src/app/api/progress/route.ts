@@ -19,6 +19,10 @@ const progressSchema = z.object({
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .nullable()
     .optional(),
+  localDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
   startingLevel: z
     .enum(["absolute_beginner", "some_words", "conversational_basics", "past_tense"])
     .optional(),
@@ -260,7 +264,8 @@ export async function PUT(req: Request) {
           incoming.lastStreakDate !== undefined
             ? incoming.lastStreakDate
             : existing.lastStreakDate,
-      }
+      },
+      incoming.localDate ?? null
     ),
     startingLevel: incoming.startingLevel ?? existing.startingLevel,
     onboardingComplete:
