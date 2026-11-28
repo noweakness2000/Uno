@@ -159,7 +159,7 @@ export function PostLessonSummary({
         <p className="mt-1 text-sm text-slate-600">
           {goalMet
             ? "Daily goal met — nice work keeping the flame lit."
-            : `Today ${todayXp}/${user.dailyGoal} XP — a little more keeps your streak happy.`}
+            : `Today ${todayXp}/${user.dailyGoal} XP — your streak is already safe for today. The goal is just a target.`}
         </p>
         <div className="mx-auto mt-3 max-w-xs">
           <Progress value={goalPct} fillIn />
