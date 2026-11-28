@@ -123,7 +123,7 @@ If `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` are missing, the app still boots; `/l
 5. Authorized redirect URIs (required):
    - `https://learnbroto.app/api/auth/callback/google`
    - `http://192.168.11.100:3000/api/auth/callback/google`
-6. Copy the client ID and secret into the Broto container env as `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`, then recreate `uno-web`.
+6. Copy the client ID and secret into the Broto container env as `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`, then recreate `broto-web`.
 
 ### Database schema
 
