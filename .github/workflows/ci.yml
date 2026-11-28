@@ -21,7 +21,7 @@ jobs:
           node-version: 22
 
       - name: Install
-        run: bun install --frozen-lockfile
+        run: npm ci
 
       - name: Lint (eslint + hint and word-card checks)
         run: bun run lint
