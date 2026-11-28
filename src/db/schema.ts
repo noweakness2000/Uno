@@ -34,7 +34,7 @@ export const users = pgTable("users", {
   weakWordIds: jsonb("weakWordIds").$type<string[]>().notNull().default([]),
   archivedWordIds: jsonb("archivedWordIds").$type<string[]>().notNull().default([]),
   gotItAt: jsonb("gotItAt").$type<Record<string, string>>().notNull().default({}),
-  srsCards: jsonb("srsCards").$type<Record<string, { intervalDays: number; ease: number; dueAt: string; reps: number }>>().notNull().default({}),
+  srsCards: jsonb("srsCards").$type<Record<string, { intervalDays: number; ease: number; dueAt: string; reps: number; lastReviewedAt?: string }>>().notNull().default({}),
   skippedUnitIds: jsonb("skippedUnitIds").$type<string[]>().notNull().default([]),
   recommendedUnitId: text("recommendedUnitId"),
   createdAt: timestamp("createdAt", { mode: "date" }).defaultNow().notNull(),

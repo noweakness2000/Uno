@@ -12,6 +12,8 @@ export interface SrsCardState {
   dueAt: string;
   /** Successful Good grades in a row (resets on Again). */
   reps: number;
+  /** ISO timestamp of the last grade / lesson miss; used to merge copies. */
+  lastReviewedAt?: string;
 }
 
 export type SrsCards = Record<string, SrsCardState>;
@@ -26,6 +28,7 @@ export function defaultSrsCard(now: Date = new Date()): SrsCardState {
     ease: DEFAULT_EASE,
     dueAt: now.toISOString(),
     reps: 0,
+    lastReviewedAt: now.toISOString(),
   };
 }
 
@@ -56,6 +59,7 @@ export function gradeAgain(
     ease,
     dueAt: now.toISOString(),
     reps: 0,
+    lastReviewedAt: now.toISOString(),
   };
 }
 
@@ -72,6 +76,7 @@ export function gradeGood(
     ease,
     dueAt: addDays(now, intervalDays),
     reps,
+    lastReviewedAt: now.toISOString(),
   };
 }
 
@@ -92,6 +97,7 @@ export function gradeGoodUnsure(
     ease,
     dueAt: addDays(now, intervalDays),
     reps,
+    lastReviewedAt: now.toISOString(),
   };
 }
 
@@ -102,9 +108,17 @@ export function ensureDueSoon(
 ): SrsCardState {
   if (!prev) return defaultSrsCard(now);
   const due = new Date(prev.dueAt);
-  if (due.getTime() <= now.getTime()) return prev;
+  // Already due: still stamp the review so this miss wins over a stale copy.
+  if (due.getTime() <= now.getTime()) {
+    return { ...prev, lastReviewedAt: now.toISOString() };
+  }
   // Pull forward to now so it shows in today's queue
-  return { ...prev, dueAt: now.toISOString(), intervalDays: Math.min(prev.intervalDays, 1) };
+  return {
+    ...prev,
+    dueAt: now.toISOString(),
+    intervalDays: Math.min(prev.intervalDays, 1),
+    lastReviewedAt: now.toISOString(),
+  };
 }
 
 export function isDue(card: SrsCardState, now: Date = new Date()): boolean {
@@ -123,9 +137,19 @@ export function countDue(
   return n;
 }
 
+/** Parse a card's `lastReviewedAt`; null when missing or unparseable. */
+function reviewedMs(card: SrsCardState): number | null {
+  if (!card.lastReviewedAt) return null;
+  const ms = new Date(card.lastReviewedAt).getTime();
+  return Number.isFinite(ms) ? ms : null;
+}
+
 /**
- * Merge server + local SRS maps: keep the more practiced entry
- * (higher reps, else later dueAt, else higher interval).
+ * Merge server + local SRS maps. The most recently reviewed copy wins
+ * (`lastReviewedAt`), so an "Again" grade (reps → 0) or a lesson miss is not
+ * lost to a stale server copy with higher reps. Cards without a timestamp
+ * (legacy data) fall back to the old heuristic: higher reps, else later
+ * dueAt, else higher interval.
  */
 export function mergeSrsCards(
   a: SrsCards | undefined,
@@ -138,6 +162,32 @@ export function mergeSrsCards(
       out[id] = card;
       continue;
     }
+    const aTime = reviewedMs(existing);
+    const bTime = reviewedMs(card);
+    if (aTime !== null && bTime !== null) {
+      if (bTime > aTime) {
+        out[id] = card;
+      } else if (bTime === aTime) {
+        const aDue = new Date(existing.dueAt).getTime();
+        const bDue = new Date(card.dueAt).getTime();
+        if (
+          card.reps > existing.reps ||
+          (card.reps === existing.reps &&
+            (bDue > aDue || card.intervalDays > existing.intervalDays))
+        ) {
+          out[id] = card;
+        }
+      }
+      continue;
+    }
+    // Fresh client review vs legacy card without a timestamp → take the review.
+    if (bTime !== null) {
+      out[id] = card;
+      continue;
+    }
+    // Only the existing copy has a timestamp → it is the newer one.
+    if (aTime !== null) continue;
+    // Both legacy: old heuristic.
     if (card.reps > existing.reps) {
       out[id] = card;
     } else if (card.reps === existing.reps) {

@@ -5,7 +5,7 @@ import { auth } from "@/auth";
 import { getDb, hasDatabase } from "@/db";
 import { users } from "@/db/schema";
 import { isPlaceholderName } from "@/lib/display-name";
-import { mergeSrsCards } from "@/lib/srs";
+import { mergeSrsCards, type SrsCards } from "@/lib/srs";
 import { mergeStreakFields } from "@/lib/streak";
 
 const progressSchema = z.object({
@@ -39,6 +39,7 @@ const progressSchema = z.object({
         ease: z.number(),
         dueAt: z.string(),
         reps: z.number().int().min(0),
+        lastReviewedAt: z.string().optional(),
       })
     )
     .optional(),
@@ -281,7 +282,7 @@ export async function PUT(req: Request) {
       incoming.archivedWordIds ?? existing.archivedWordIds ?? [],
     gotItAt: incoming.gotItAt ?? existing.gotItAt ?? {},
     srsCards: mergeSrsCards(
-      (existing.srsCards as Record<string, { intervalDays: number; ease: number; dueAt: string; reps: number }> | null) ?? {},
+      (existing.srsCards as SrsCards | null) ?? {},
       incoming.srsCards ?? {}
     ),
     // Placement can be re-picked from Settings, so like recommendedUnitId
