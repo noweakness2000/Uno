@@ -321,7 +321,7 @@ const u3Age = dialogue(
         "For giving a number, es el… sounds more natural than tengo el…"),
     ]),
   ],
-  ["tener", "numeros", "telefono"],
+  ["tener", "numero", "mi-numero"],
   "tener for age + phone numbers"
 );
 
@@ -356,7 +356,7 @@ const u3Market = dialogue(
         "Say gracias when handing over payment; de nada is the reply to it."),
     ]),
   ],
-  ["cuanto-cuesta", "pesos", "numeros"],
+  ["cuanto-cuesta", "pesos", "numero"],
   "¿cuánto cuesta? + prices"
 );
 
@@ -395,7 +395,7 @@ const u5Order = dialogue(
         "Requests end with por favor; de nada answers a thank-you."),
     ]),
   ],
-  ["quisiera", "cafe", "la-cuenta"],
+  ["quiero", "cafe", "la-cuenta"],
   "usted orders + quisiera"
 );
 
@@ -430,7 +430,7 @@ const u5Problem = dialogue(
         "How food tastes right now uses estar: está delicioso."),
     ]),
   ],
-  ["disculpe", "la-cuenta", "pedir"],
+  ["disculpe", "la-cuenta"],
   "disculpe + polite complaints"
 );
 
@@ -469,7 +469,7 @@ const u6Metro = dialogue(
         "You are the one receiving help — say gracias, not de nada."),
     ]),
   ],
-  ["disculpe", "donde-esta", "derecha"],
+  ["disculpe", "donde-esta", "a-la-derecha"],
   "¿dónde está? + directions"
 );
 
@@ -497,7 +497,7 @@ const u6Repeat = dialogue(
         "Derecho means straight ahead; a la derecha means to the right."),
     ]),
   ],
-  ["farmacia", "derecho", "izquierda"],
+  ["farmacia", "todo-recto", "a-la-izquierda"],
   "asking to slow down / repeat"
 );
 
@@ -560,7 +560,7 @@ const u6Lost = dialogue(
         "Repeat it back in the same order — derecho first, then izquierda."),
     ]),
   ],
-  ["perdido", "hotel", "izquierda"],
+  ["hotel", "a-la-izquierda"],
   "estar perdido + directions"
 );
 
@@ -592,7 +592,7 @@ const u8Invite = dialogue(
         "For arranging a time, use nos vemos a las…, not soy."),
     ]),
   ],
-  ["te-gustaria", "nos-vemos", "sabado"],
+  ["te-gustaria", "nos-vemos", "el-sabado"],
   "invitations + agreeing on a time"
 );
 
@@ -627,7 +627,7 @@ const u8Decline = dialogue(
         "For an evening coffee, de la tarde fits better than de la mañana."),
     ]),
   ],
-  ["quieres", "no-puedo", "sabado"],
+  ["quiero", "poder", "el-sabado"],
   "soft no + suggesting another day"
 );
 
@@ -666,7 +666,7 @@ const u10Appointment = dialogue(
         "La semana pasada needs the past tense: me dio."),
     ]),
   ],
-  ["me-duele", "cita", "receta"],
+  ["me-duele", "cita", "medicina"],
   "me duele + rescheduling"
 );
 

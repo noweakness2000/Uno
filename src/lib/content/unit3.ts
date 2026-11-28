@@ -835,7 +835,7 @@ export const UNIT3_LESSONS: Record<string, Lesson> = {
         ],
         correctIndex: 0,
         explanation: "Cuántos años tienes asks for age.",
-        wordCardIds: ["tener", "numeros"],
+        wordCardIds: ["tener", "numero"],
         xp: 3,
       },
       {
@@ -845,7 +845,7 @@ export const UNIT3_LESSONS: Record<string, Lesson> = {
         acceptedAnswers: ["Ella tiene treinta años.", "Ella tiene treinta años", "Tiene treinta años.", "Tiene treinta años"],
         hint: "Age uses tener: the él/ella form + the number + the ‘years’ word. The subject pronoun is optional.",
         explanation: "Third person of tener is tiene.",
-        wordCardIds: ["tener", "numeros"],
+        wordCardIds: ["tener", "numero"],
         xp: 4,
       },
     ],
