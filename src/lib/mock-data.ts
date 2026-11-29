@@ -2397,6 +2397,7 @@ export const UNITS: Unit[] = [
   {
     id: "unit-1",
     number: 1,
+    level: "A1",
     title: "First contact",
     description: "Greetings, names, and polite essentials.",
     lessonIds: ["u1-l1", "u1-l2", "u1-l3", "u1-l4", "u1-l5", "u1-l6", "u1-l7", "u1-l8", "u1-l9", "u1-l10", "u1-l11", "u1-l12"],
@@ -2406,6 +2407,7 @@ export const UNITS: Unit[] = [
   {
     id: "unit-2",
     number: 2,
+    level: "A1",
     title: "Who I am",
     description: "Origin, where you live, and languages you speak.",
     lessonIds: ["u2-l1", "u2-l2", "u2-l3", "u2-l4", "u2-l5", "u2-l6", "u2-l7", "u2-l8", "u2-l9", "u2-l10", "u2-l11", "u2-l12"],
@@ -2415,6 +2417,7 @@ export const UNITS: Unit[] = [
   {
     id: "unit-3",
     number: 3,
+    level: "A1",
     title: "Numbers that matter",
     description: "Counting, phone, age, and everyday prices.",
     lessonIds: ["u3-l1", "u3-l2", "u3-l3", "u3-l4", "u3-l5", "u3-l6", "u3-l7", "u3-l8", "u3-l9", "u3-l10", "u3-l11", "u3-l12"],

@@ -129,6 +129,13 @@ export function UnitPath({ unitImageIds = [] }: UnitPathProps) {
                     <p className="text-xs font-bold uppercase tracking-wider opacity-80">
                       Unit {unit.number}
                     </p>
+                    <span
+                      data-unit-level
+                      title="CEFR level guide"
+                      className="rounded-full border border-current px-2 py-0.5 text-[10px] font-bold tracking-wide"
+                    >
+                      Level {unit.level}
+                    </span>
                     {badge && (
                       <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide">
                         {badge}
