@@ -166,14 +166,40 @@ export function UnitPath({ unitImageIds = [] }: UnitPathProps) {
             </div>
 
             {!unlocked && (
-              <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-violet-200 bg-violet-50/50 py-8 text-sm font-medium text-violet-400">
-                <div className="flex items-center gap-2">
-                  <Lock className="h-4 w-4" />
-                  Intermediate — jump here if ready
+              <div className="space-y-3">
+                <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-violet-200 bg-violet-50/50 px-4 py-4 text-sm font-medium text-violet-400">
+                  <div className="flex items-center gap-2">
+                    <Lock className="h-4 w-4" />
+                    Intermediate — jump here if ready
+                  </div>
+                  <p className="max-w-xs text-center text-xs text-violet-400/80">
+                    Finish beginner units, or use Jump to Intermediate on Home if they already feel easy.
+                  </p>
                 </div>
-                <p className="max-w-xs text-center text-xs text-violet-400/80">
-                  Finish beginner units, or use Jump to Intermediate on Home if they already feel easy.
-                </p>
+                <ol
+                  aria-label={`Unit ${unit.number} lesson preview`}
+                  className="divide-y divide-slate-100 rounded-2xl border-2 border-slate-200 bg-white px-4"
+                >
+                  {unit.lessonIds.map((lessonId, i) => {
+                    const lesson = getLesson(lessonId);
+                    if (!lesson) return null;
+                    return (
+                      <li key={lessonId} className="flex gap-3 py-3">
+                        <span className="w-5 shrink-0 text-sm font-extrabold tabular-nums text-slate-400">
+                          {i + 1}
+                        </span>
+                        <div className="min-w-0">
+                          <h3 className="text-sm font-bold text-slate-700">
+                            {lesson.title}
+                          </h3>
+                          <p className="mt-0.5 text-sm text-slate-500">
+                            {lesson.description}
+                          </p>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
               </div>
             )}
 
