@@ -4,15 +4,15 @@ import Link from "next/link";
 import { Headphones } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { pickAudioWorkoutLesson } from "@/lib/mock-data";
-import { isIntermediateUnlockedFor } from "@/lib/placement";
+import { suggestsIntermediate } from "@/lib/placement";
 import { useUserStore } from "@/store/user-store";
 
 export function AudioWorkoutCard() {
   const user = useUserStore((s) => s.user);
-  const intermediateOpen = isIntermediateUnlockedFor(user);
+  const includeIntermediate = suggestsIntermediate(user);
   const lesson = pickAudioWorkoutLesson({
     completedLessonIds: user.completedLessonIds,
-    intermediateOpen,
+    includeIntermediate,
   });
 
   if (!lesson) return null;

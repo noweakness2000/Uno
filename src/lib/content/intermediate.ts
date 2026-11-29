@@ -2457,6 +2457,7 @@ export const INTERMEDIATE_UNITS_META = [
   {
     id: "unit-4",
     number: 4,
+    level: "A2" as const,
     title: "Daily life",
     description: "Routines, chores, weekend + story listening — ~12 lessons.",
     lessonIds: ["u4-l1", "u4-l2", "u4-l3", "u4-l4", "u4-l5", "u4-l6", "u4-l7", "u4-l8", "u4-l9", "u4-l10", "u4-l11", "u4-l12"],
@@ -2466,6 +2467,7 @@ export const INTERMEDIATE_UNITS_META = [
   {
     id: "unit-5",
     number: 5,
+    level: "A2" as const,
     title: "Food & ordering",
     description: "Likes vs orders, menu nouns, café drinks, restaurant + story listening — ~12 lessons.",
     lessonIds: ["u5-l1", "u5-l2", "u5-l3", "u5-l4", "u5-l5", "u5-l6", "u5-l7", "u5-l8", "u5-l9", "u5-l10", "u5-l11", "u5-l12"],
@@ -2475,6 +2477,7 @@ export const INTERMEDIATE_UNITS_META = [
   {
     id: "unit-6",
     number: 6,
+    level: "A2" as const,
     title: "Getting around",
     description: "Directions, places, transport + story listening — ~12 lessons.",
     lessonIds: ["u6-l1", "u6-l2", "u6-l3", "u6-l4", "u6-l5", "u6-l6", "u6-l7", "u6-l8", "u6-l9", "u6-l10", "u6-l11", "u6-l12"],
@@ -2484,6 +2487,7 @@ export const INTERMEDIATE_UNITS_META = [
   {
     id: "unit-7",
     number: 7,
+    level: "A2" as const,
     title: "What I did",
     description: "Past tense / past for daily life + story listening — ~12 lessons.",
     lessonIds: ["u7-l1", "u7-l2", "u7-l3", "u7-l4", "u7-l5", "u7-l6", "u7-l7", "u7-l8", "u7-l9", "u7-l10", "u7-l11", "u7-l12"],
@@ -2493,6 +2497,7 @@ export const INTERMEDIATE_UNITS_META = [
   {
     id: "unit-8",
     number: 8,
+    level: "A2" as const,
     title: "Plans & invitations",
     description: "ir a, quiero/me gustaría, invites, soft no + story listening — ~12 lessons.",
     lessonIds: ["u8-l1", "u8-l2", "u8-l3", "u8-l4", "u8-l5", "u8-l6", "u8-l7", "u8-l8", "u8-l9", "u8-l10", "u8-l11", "u8-l12"],
@@ -2502,6 +2507,7 @@ export const INTERMEDIATE_UNITS_META = [
   {
     id: "unit-9",
     number: 9,
+    level: "A2" as const,
     title: "Opinions & travel stories",
     description: "Opinions, past (ongoing) habits/descriptions, airport and lodging — ~12 lessons.",
     lessonIds: ["u9-l1", "u9-l2", "u9-l3", "u9-l4", "u9-l5", "u9-l6", "u9-l7", "u9-l8", "u9-l9", "u9-l10", "u9-l11", "u9-l12"],
@@ -2511,6 +2517,7 @@ export const INTERMEDIATE_UNITS_META = [
   {
     id: "unit-10",
     number: 10,
+    level: "A2–B1" as const,
     title: "Plans, work & wellbeing",
     description: "Work & studies, near/simple future, health & appointments — ~12 lessons.",
     lessonIds: ["u10-l1", "u10-l2", "u10-l3", "u10-l4", "u10-l5", "u10-l6", "u10-l7", "u10-l8", "u10-l9", "u10-l10", "u10-l11", "u10-l12"],
@@ -2520,6 +2527,7 @@ export const INTERMEDIATE_UNITS_META = [
   {
     id: "unit-11",
     number: 11,
+    level: "A2" as const,
     title: "Stories & social life",
     description: "Friends, parties, weekend stories, light past tense vs past (ongoing) — ~12 lessons.",
     lessonIds: ["u11-l1", "u11-l2", "u11-l3", "u11-l4", "u11-l5", "u11-l6", "u11-l7", "u11-l8", "u11-l9", "u11-l10", "u11-l11", "u11-l12"],

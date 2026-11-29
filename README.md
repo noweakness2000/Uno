@@ -67,7 +67,7 @@ Scripts in `package.json`: `dev`, `build`, `start`, `lint`.
 ## Demo content
 
 - **Unit 1 — First contact**: `u1-l1`…`u1-l12` (~12 lessons + story-listen)
-- **Unit 2 — Who I am**: `u2-l1`…`u2-l12` (~12 lessons + story-listen; Units 1–2 unlocked for all)
+- **Unit 2 — Who I am**: `u2-l1`…`u2-l12` (~12 lessons + story-listen)
 - **Unit 3 — Numbers that matter**: `u3-l1`…`u3-l12` (~12 lessons + story-listen)
 - **Intermediate Units 4–9**: Daily life (~12 lessons + story-listen) · Food & ordering (~12 lessons + story-listen) · Getting around · What I did (preterite) · Plans & invitations · Opinions, imperfect & deeper travel (~12 lessons + story-listen) (`u4-l1`…`u4-l12` … `u9-l1`…`u9-l12`)
 - Teach-before-practice word cards with meaningSummary, conjugations (ustedes), examples + speaker audio
@@ -79,7 +79,7 @@ Onboarding stores a self-claimed `startingLevel` on the demo user (plus `recomme
 
 | Level | Effect today |
 | --- | --- |
-| `absolute_beginner` (A0) | Start Unit 1 Lesson 1; Units 1–2 unlocked; Continue → first incomplete U1 |
+| `absolute_beginner` (A0) | Start Unit 1 Lesson 1; every unit is open; Continue → first incomplete U1 |
 | `some_words` (false beginner) | Unit 1 = Quick review (optional); Continue / recommended path → Unit 2 |
 | `conversational_basics` (stronger) | Unit 1 marked skipped/complete; Continue → Unit 2; optional “Unit 2 check” CTA |
 

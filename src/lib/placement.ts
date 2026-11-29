@@ -116,19 +116,19 @@ export function isIntermediateUnit(unit: Unit): boolean {
 }
 
 /**
- * Unlock rules:
- * - conversational_basics + some_words: intermediate open
- * - absolute_beginner: intermediate locked until beginner units done,
- *   unless they jumped ahead (recommendedUnitId is intermediate / skipped beginners)
+ * Whether to proactively suggest intermediate content (the Audio workout
+ * card). A recommendation only — every unit is open to every learner.
+ * True for `some_words` and intermediate starts, and for absolute beginners
+ * who finished Units 1–3 or jumped ahead.
  */
-export function isIntermediateUnlockedFor(user: DemoUser): boolean {
+export function suggestsIntermediate(user: DemoUser): boolean {
   if (
     user.startingLevel === "some_words" ||
     levelStartsIntermediate(user.startingLevel)
   ) {
     return true;
   }
-  // absolute_beginner: unlock after finishing Units 1–3, or after jumping ahead
+  // absolute_beginner: after finishing Units 1–3, or after jumping ahead
   if (user.recommendedUnitId === FIRST_INTERMEDIATE_UNIT_ID) return true;
   return beginnerLessonIds().every((id) =>
     user.completedLessonIds.includes(id)
@@ -196,13 +196,13 @@ export function getRecommendedLessonId(user: DemoUser): string {
 
 export function getPlacementBanner(user: DemoUser): string | null {
   if (user.startingLevel === "past_tense") {
-    return "Intermediate track unlocked — Units 1–6 are optional review. Continue starts at Unit 7.";
+    return "Starting in Intermediate — Units 1–6 are optional review. Continue starts at Unit 7.";
   }
   if (user.startingLevel === "conversational_basics") {
-    return "Intermediate track unlocked — Units 1–3 are optional review. Continue starts at Unit 4.";
+    return "Starting in Intermediate — Units 1–3 are optional review. Continue starts at Unit 4.";
   }
   if (user.startingLevel === "some_words" && !isUnitSkipped(user, UNIT_1_ID)) {
-    return "Based on your level, we recommend Unit 2 — Unit 1 is optional review. Intermediate (Unit 4+) is unlocked when you're ready.";
+    return "Based on your level, we recommend Unit 2 — Unit 1 is optional review. Every unit is open whenever you're ready.";
   }
   if (isUnitSkipped(user, UNIT_1_ID)) {
     return "Unit 1 is optional review. Continue starts in Unit 2.";
@@ -229,9 +229,6 @@ export function canJumpToIntermediate(user: DemoUser): boolean {
 
 export function unitBadgeLabel(user: DemoUser, unit: Unit): string | null {
   if (isIntermediateUnit(unit)) {
-    if (!isIntermediateUnlockedFor(user) && user.startingLevel === "absolute_beginner") {
-      return "Intermediate — jump if ready";
-    }
     if (isUnitSkipped(user, unit.id)) {
       return "Optional review";
     }

@@ -33,6 +33,12 @@ export function isStartingLevel(v: unknown): v is StartingLevel {
 
 export type UnitTrack = "beginner" | "intermediate";
 
+/**
+ * Level guide shown on each unit. Set by hand rather than derived from word
+ * cards, so adding cards never silently relabels a unit.
+ */
+export type UnitLevel = "A1" | "A2" | "A2–B1";
+
 export interface ConjugationGroup {
   label: string;
   forms: { person: string; form: string }[];
@@ -297,6 +303,7 @@ export interface Unit {
   title: string;
   description: string;
   lessonIds: string[];
+  level: UnitLevel;
   unlocked: boolean;
   /** Beginner path (1–3) vs Intermediate (4+). */
   track?: UnitTrack;

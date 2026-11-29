@@ -10,14 +10,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 bun install
 bun run dev            # http://localhost:3000
 bun run build          # next build (output: "standalone")
-bun run lint           # eslint (next/core-web-vitals + next/typescript)
+bun run lint           # eslint (next/core-web-vitals + next/typescript), then check:hints + check:word-cards
+bun test tests         # unit tests in tests/ (same as `bun run test`)
 bun run db:push        # drizzle-kit push — needs DATABASE_URL
 bun run db:generate
 bun run db:studio
 bun run generate-tts   # python3 scripts/generate-tts.py (see TTS below)
 ```
 
-`bun.lock` is committed; npm works too (`package-lock.json` is also committed and is what the Dockerfile uses). There is **no test runner** in this repo — verification is `bun run lint` plus `bun run build` (TypeScript is `strict`, so the build is the type check).
+`bun.lock` is committed; npm works too (`package-lock.json` is also committed and is what the Dockerfile uses). Tests live in `tests/*.test.ts`. They are written against `node:test` / `node:assert` and run with Bun's test runner; the `@/*` alias works in them. Verify a change with `bun run lint`, `bun test tests` and `bun run build` (TypeScript is `strict`, so the build is the type check; `prebuild` also runs the hint and word-card checks).
+
+CI (`.github/workflows/ci.yml`) runs on pushes and pull requests to `main`: `npm ci` on Node 22, then `bun run lint`, `bun test tests` and `bun run build`. `scripts/check-dialogue-audio.ts` is not part of lint or CI — run it by hand after touching dialogues.
 
 Changes to `src/**` hot-reload under `bun run dev`. Changes to `next.config.ts`, `drizzle.config.ts`, `eslint.config.mjs`, `.env*`, or anything read at process start require restarting the dev server.
 
