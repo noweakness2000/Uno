@@ -2458,10 +2458,10 @@ export function getStoryListenLessons(): Lesson[] {
   );
 }
 
-/** Prefer an unlocked intermediate story for the home Audio workout card. */
+/** Pick the story for the home Audio workout card. */
 export function pickAudioWorkoutLesson(opts: {
   completedLessonIds: string[];
-  intermediateOpen: boolean;
+  includeIntermediate: boolean;
 }): Lesson | undefined {
   const stories = getStoryListenLessons();
   const rank = (id: string) => {
@@ -2480,7 +2480,7 @@ export function pickAudioWorkoutLesson(opts: {
 
   const unlocked = intermediate.filter((lesson) => {
     const unitNum = Number(/^u(\d+)/.exec(lesson.id)?.[1] ?? 0);
-    if (unitNum >= 4 && !opts.intermediateOpen) return false;
+    if (unitNum >= 4 && !opts.includeIntermediate) return false;
     const unit = UNITS.find((u) => u.id === lesson.unitId);
     if (!unit?.unlocked && unitNum >= 4) return false;
     // Lesson reachable if prior lessons in unit completed, or already completed
