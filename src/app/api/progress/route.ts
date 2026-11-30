@@ -1,51 +1,18 @@
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
-import { z } from "zod";
 import { auth } from "@/auth";
 import { getDb, hasDatabase } from "@/db";
 import { users } from "@/db/schema";
 import { isPlaceholderName } from "@/lib/display-name";
+import {
+  PROGRESS_LIMITS,
+  capNewKeys,
+  mergeIdsCapped,
+  progressSchema,
+  readJsonWithLimit,
+} from "@/lib/progress-limits";
 import { mergeSrsCards, type SrsCards } from "@/lib/srs";
 import { mergeStreakFields } from "@/lib/streak";
-
-const progressSchema = z.object({
-  displayName: z.string().min(1).max(64).optional(),
-  xp: z.number().int().min(0).optional(),
-  streak: z.number().int().min(0).optional(),
-  dailyGoal: z.number().int().min(1).max(500).optional(),
-  dailyXp: z.number().int().min(0).optional(),
-  lastStreakDate: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/)
-    .nullable()
-    .optional(),
-  localDate: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/)
-    .optional(),
-  startingLevel: z
-    .enum(["absolute_beginner", "some_words", "conversational_basics", "past_tense"])
-    .optional(),
-  onboardingComplete: z.boolean().optional(),
-  completedLessonIds: z.array(z.string()).optional(),
-  weakWordIds: z.array(z.string()).optional(),
-  archivedWordIds: z.array(z.string()).optional(),
-  gotItAt: z.record(z.string(), z.string()).optional(),
-  srsCards: z
-    .record(
-      z.string(),
-      z.object({
-        intervalDays: z.number(),
-        ease: z.number(),
-        dueAt: z.string(),
-        reps: z.number().int().min(0),
-        lastReviewedAt: z.string().optional(),
-      })
-    )
-    .optional(),
-  skippedUnitIds: z.array(z.string()).optional(),
-  recommendedUnitId: z.string().nullable().optional(),
-});
 
 function publicName(
   displayName: string | null | undefined,
@@ -214,14 +181,15 @@ export async function PUT(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  let json: unknown;
-  try {
-    json = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  const body = await readJsonWithLimit(req);
+  if (!body.ok) {
+    return NextResponse.json(
+      { error: body.status === 413 ? "Payload too large" : "Invalid JSON" },
+      { status: body.status }
+    );
   }
 
-  const parsed = progressSchema.safeParse(json);
+  const parsed = progressSchema.safeParse(body.value);
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid progress payload" }, { status: 400 });
   }
@@ -237,9 +205,6 @@ export async function PUT(req: Request) {
   }
 
   const incoming = parsed.data;
-  const mergeIds = (a: string[] = [], b: string[] = []) =>
-    Array.from(new Set([...a, ...b]));
-
   const { displayName, name } = resolveNames({
     incomingDisplayName: incoming.displayName,
     existingDisplayName: existing.displayName,
@@ -271,9 +236,10 @@ export async function PUT(req: Request) {
     startingLevel: incoming.startingLevel ?? existing.startingLevel,
     onboardingComplete:
       existing.onboardingComplete || Boolean(incoming.onboardingComplete),
-    completedLessonIds: mergeIds(
+    completedLessonIds: mergeIdsCapped(
       existing.completedLessonIds ?? [],
-      incoming.completedLessonIds ?? []
+      incoming.completedLessonIds ?? [],
+      PROGRESS_LIMITS.lessonEntries
     ),
     // The review lists are curated on the client ("Got it", mastered), so
     // the latest client state wins; a union could only ever grow them.
@@ -281,9 +247,13 @@ export async function PUT(req: Request) {
     archivedWordIds:
       incoming.archivedWordIds ?? existing.archivedWordIds ?? [],
     gotItAt: incoming.gotItAt ?? existing.gotItAt ?? {},
-    srsCards: mergeSrsCards(
+    srsCards: capNewKeys(
       (existing.srsCards as SrsCards | null) ?? {},
-      incoming.srsCards ?? {}
+      mergeSrsCards(
+        (existing.srsCards as SrsCards | null) ?? {},
+        incoming.srsCards ?? {}
+      ),
+      PROGRESS_LIMITS.cardEntries
     ),
     // Placement can be re-picked from Settings, so like recommendedUnitId
     // the client's latest choice wins rather than a union that can only grow.
