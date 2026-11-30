@@ -65,14 +65,40 @@ function resolveAppVersion(): string {
   return `0.${String(count).padStart(3, "0")}`;
 }
 
+/**
+ * Sent on every response. HTTPS redirect and HSTS are not here: they belong
+ * at the proxy that terminates TLS.
+ */
+const SECURITY_HEADERS = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  // No framing (clickjacking). X-Frame-Options covers older browsers. The
+  // CSP deliberately has only this directive, so it can't block app scripts.
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+  // microphone=(self) keeps the planned speaking exercises possible.
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), geolocation=(), microphone=(self)",
+  },
+];
+
 const nextConfig: NextConfig = {
   output: "standalone",
+  poweredByHeader: false,
+  images: {
+    // Removes the public /_next/image endpoint, which let anyone create new
+    // cache entries and reached the image decoders. next/image now serves the
+    // files as they are, so keep images in public/ close to display size.
+    unoptimized: true,
+  },
   env: {
     NEXT_PUBLIC_APP_VERSION: resolveAppVersion(),
     NEXT_PUBLIC_GIT_SHA: resolveGitSha(),
   },
   async headers() {
     return [
+      { source: "/:path*", headers: SECURITY_HEADERS },
       {
         source: "/api/auth/:path*",
         headers: [
