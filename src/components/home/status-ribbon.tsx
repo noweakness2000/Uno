@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Flame, Pencil, Sparkles, Star, X } from "lucide-react";
+import { Flame, Pencil, Shield, Sparkles, Star, X } from "lucide-react";
 import { DailyGoalPicker } from "@/components/settings/daily-goal-picker";
 import { Progress } from "@/components/ui/progress";
 import {
@@ -62,6 +62,16 @@ export function StatusRibbon() {
             XP
           </span>
         </span>
+
+        {(user.streakFreezes ?? 0) > 0 && (
+          <span
+            title="Streak Freeze auto-protects 1 missed day. Earned every 7-day streak (max 2)."
+            className="inline-flex items-center gap-1 rounded-full border-2 border-sky-100 bg-sky-50/80 py-1.5 pl-2 pr-2.5 text-xs font-bold text-sky-700"
+          >
+            <Shield className="h-3.5 w-3.5 text-sky-500" strokeWidth={2.5} />
+            <span className="tabular-nums">{user.streakFreezes}</span>
+          </span>
+        )}
 
         {goalMet && (
           <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">

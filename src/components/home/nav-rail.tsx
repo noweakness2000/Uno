@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { BookMarked, Home, Languages, Layers, Settings, Trophy } from "lucide-react";
+import { BarChart3, BookMarked, Home, Languages, Layers, Settings, Trophy } from "lucide-react";
 import { AuthControls } from "@/components/auth/auth-controls";
 import { countDue } from "@/lib/srs";
 import { useUserStore } from "@/store/user-store";
@@ -21,6 +21,13 @@ export function NavRail() {
 
   const items = [
     { href: "/home", label: "Home", icon: Home, badge: null as string | null, badgeTint: "" },
+    {
+      href: "/progress",
+      label: "Progress",
+      icon: BarChart3,
+      badge: null,
+      badgeTint: "",
+    },
     {
       href: "/flashcards",
       label: "Cards",

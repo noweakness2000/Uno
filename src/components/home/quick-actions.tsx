@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BookMarked, Languages, Layers, Trophy } from "lucide-react";
+import { BarChart3, BookMarked, Languages, Layers, Trophy } from "lucide-react";
 import { countDue } from "@/lib/srs";
 import { useUserStore } from "@/store/user-store";
 import { cn } from "@/lib/utils";
@@ -19,8 +19,17 @@ export function QuickActions() {
 
   const tiles = [
     {
+      href: "/progress",
+      label: "Progress",
+      icon: BarChart3,
+      badge: null as string | null,
+      tint: "hover:border-teal-200",
+      iconTint: "bg-teal-50 text-teal-600",
+      badgeTint: "",
+    },
+    {
       href: "/leaderboard",
-      label: "Leaderboard",
+      label: "Ranks",
       icon: Trophy,
       badge: null as string | null,
       tint: "hover:border-violet-200",
@@ -47,7 +56,7 @@ export function QuickActions() {
     },
     {
       href: "/translator",
-      label: "Translator",
+      label: "Lookup",
       icon: Languages,
       badge: null,
       tint: "hover:border-emerald-200",
@@ -57,7 +66,7 @@ export function QuickActions() {
   ];
 
   return (
-    <nav aria-label="Practice shortcuts" className="grid grid-cols-4 gap-2">
+    <nav aria-label="Practice shortcuts" className="grid grid-cols-5 gap-2">
       {tiles.map(({ href, label, icon: Icon, badge, tint, iconTint, badgeTint }) => (
         <Link
           key={href}
