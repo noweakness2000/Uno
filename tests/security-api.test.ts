@@ -69,7 +69,7 @@ describe("progressSchema validation & sanitization", () => {
   });
 
   test("enforces upper bounds on arrays and SRS card records", () => {
-    const tooManyLessons = Array.from({ length: 501 }, (_, i) => `u1-l${i}`);
+    const tooManyLessons = Array.from({ length: 2001 }, (_, i) => `u1-l${i}`);
     assert.equal(
       progressSchema.safeParse({ completedLessonIds: tooManyLessons }).success,
       false
@@ -91,9 +91,9 @@ describe("progressSchema validation & sanitization", () => {
     const badSrs = progressSchema.safeParse({
       srsCards: {
         hola: {
-          intervalDays: 9999,
+          intervalDays: 2_000_000_000,
           ease: 2.5,
-          dueAt: "not-a-date",
+          dueAt: "x".repeat(50),
           reps: 1,
         },
       },

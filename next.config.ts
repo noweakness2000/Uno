@@ -65,61 +65,40 @@ function resolveAppVersion(): string {
   return `0.${String(count).padStart(3, "0")}`;
 }
 
-const isProd = process.env.NODE_ENV === "production";
-
-function buildSecurityHeaders() {
-  const cspDirectives = [
-    "default-src 'self'",
-    // Next.js 15 App Router emits inline hydration scripts and styles;
-    // dev mode also uses eval for Fast Refresh.
-    isProd
-      ? "script-src 'self' 'unsafe-inline'"
-      : "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
-    "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https://lh3.googleusercontent.com",
-    "font-src 'self' data:",
-    "media-src 'self' blob:",
-    "connect-src 'self'",
-    "object-src 'none'",
-    "base-uri 'self'",
-    "frame-ancestors 'none'",
-    "form-action 'self' https://accounts.google.com",
-  ];
-
-  const headers = [
-    { key: "Content-Security-Policy", value: cspDirectives.join("; ") },
-    { key: "X-Content-Type-Options", value: "nosniff" },
-    { key: "X-Frame-Options", value: "DENY" },
-    { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-    {
-      key: "Permissions-Policy",
-      value: "camera=(), microphone=(), geolocation=(), payment=()",
-    },
-  ];
-
-  if (isProd) {
-    headers.push({
-      key: "Strict-Transport-Security",
-      value: "max-age=31536000; includeSubDomains",
-    });
-  }
-
-  return headers;
-}
+/**
+ * Sent on every response. HTTPS redirect and HSTS are not here: they belong
+ * at the proxy that terminates TLS.
+ */
+const SECURITY_HEADERS = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  // No framing (clickjacking). X-Frame-Options covers older browsers. The
+  // CSP deliberately has only this directive, so it can't block app scripts.
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+  // microphone=(self) keeps the planned speaking exercises possible.
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), geolocation=(), microphone=(self)",
+  },
+];
 
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  images: {
+    // Removes the public /_next/image endpoint, which let anyone create new
+    // cache entries and reached the image decoders. next/image now serves the
+    // files as they are, so keep images in public/ close to display size.
+    unoptimized: true,
+  },
   env: {
     NEXT_PUBLIC_APP_VERSION: resolveAppVersion(),
     NEXT_PUBLIC_GIT_SHA: resolveGitSha(),
   },
   async headers() {
     return [
-      {
-        source: "/(.*)",
-        headers: buildSecurityHeaders(),
-      },
+      { source: "/:path*", headers: SECURITY_HEADERS },
       {
         source: "/api/auth/:path*",
         headers: [
