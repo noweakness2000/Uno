@@ -6,12 +6,17 @@ import {
   Award,
   BookOpen,
   Check,
+  Compass,
   HeartPulse,
+  Newspaper,
   PartyPopper,
   Plane,
   Play,
   RotateCcw,
   ShieldCheck,
+  ShoppingBag,
+  Sparkles,
+  Wrench,
   type LucideIcon,
 } from "lucide-react";
 import { UNITS, getLesson, lessonCreditedXp } from "@/lib/mock-data";
@@ -36,6 +41,11 @@ const UNIT_FALLBACK_ICONS: Record<string, LucideIcon> = {
   "unit-9": Plane, // Opinions & travel stories
   "unit-10": HeartPulse, // Plans, work & wellbeing
   "unit-11": PartyPopper, // Stories & social life
+  "unit-12": ShoppingBag, // Everyday favors & shopping
+  "unit-13": Compass, // Reasons, travel & trade-offs
+  "unit-14": Wrench, // Instructions, advice & habits
+  "unit-15": Newspaper, // Life experience & recent news
+  "unit-16": Sparkles, // Wishes, doubts & real-world fluency
 };
 
 interface UnitPathProps {

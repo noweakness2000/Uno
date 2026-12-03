@@ -46,9 +46,18 @@ export default function ProgressPage() {
   const user = useUserStore((s) => s.user);
   const streak = effectiveStreak(user);
   const todayXp = effectiveDailyXp(user);
-  const history = user.dailyXpHistory ?? {};
-  const lessonResults = user.lessonResults ?? {};
-  const skillScores = user.skillScores ?? {};
+  const history = useMemo(
+    () => user.dailyXpHistory ?? {},
+    [user.dailyXpHistory]
+  );
+  const lessonResults = useMemo(
+    () => user.lessonResults ?? {},
+    [user.lessonResults]
+  );
+  const skillScores = useMemo(
+    () => user.skillScores ?? {},
+    [user.skillScores]
+  );
 
   const cefr = useMemo(
     () =>

@@ -35,7 +35,24 @@ describe("every unit is open; placement only recommends", () => {
   test("every unit has a level label", () => {
     assert.deepEqual(
       UNITS.map((u) => u.level),
-      ["A1", "A1", "A1", "A2", "A2", "A2", "A2", "A2", "A2", "A2–B1", "A2"]
+      [
+        "A1",
+        "A1",
+        "A1",
+        "A2",
+        "A2",
+        "A2",
+        "A2",
+        "A2",
+        "A2",
+        "A2–B1",
+        "A2",
+        "A2–B1",
+        "B1",
+        "B1",
+        "B1",
+        "B1",
+      ]
     );
   });
 

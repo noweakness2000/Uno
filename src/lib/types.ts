@@ -37,7 +37,7 @@ export type UnitTrack = "beginner" | "intermediate";
  * Level guide shown on each unit. Set by hand rather than derived from word
  * cards, so adding cards never silently relabels a unit.
  */
-export type UnitLevel = "A1" | "A2" | "A2–B1";
+export type UnitLevel = "A1" | "A2" | "A2–B1" | "B1";
 
 export interface ConjugationGroup {
   label: string;

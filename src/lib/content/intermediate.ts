@@ -11,6 +11,11 @@ import { UNIT8_LESSONS, UNIT8_WORD_CARDS } from "./unit8";
 import { UNIT9_LESSONS, UNIT9_WORD_CARDS } from "./unit9";
 import { UNIT10_LESSONS, UNIT10_WORD_CARDS } from "./unit10";
 import { UNIT11_LESSONS, UNIT11_WORD_CARDS } from "./unit11";
+import { UNIT12_LESSONS, UNIT12_WORD_CARDS } from "./unit12";
+import { UNIT13_LESSONS, UNIT13_WORD_CARDS } from "./unit13";
+import { UNIT14_LESSONS, UNIT14_WORD_CARDS } from "./unit14";
+import { UNIT15_LESSONS, UNIT15_WORD_CARDS } from "./unit15";
+import { UNIT16_LESSONS, UNIT16_WORD_CARDS } from "./unit16";
 
 const LATAM_PRESENT = (forms: [string, string, string, string, string]) => [
   {
@@ -205,6 +210,11 @@ export const INTERMEDIATE_WORD_CARDS: Record<string, WordCard> = {
   ...UNIT9_WORD_CARDS,
   ...UNIT10_WORD_CARDS,
   ...UNIT11_WORD_CARDS,
+  ...UNIT12_WORD_CARDS,
+  ...UNIT13_WORD_CARDS,
+  ...UNIT14_WORD_CARDS,
+  ...UNIT15_WORD_CARDS,
+  ...UNIT16_WORD_CARDS,
   despertarse: {
     id: "despertarse",
     lemma: "despertarse",
@@ -1046,6 +1056,11 @@ export const INTERMEDIATE_LESSONS: Record<string, Lesson> = {
   ...UNIT9_LESSONS,
   ...UNIT10_LESSONS,
   ...UNIT11_LESSONS,
+  ...UNIT12_LESSONS,
+  ...UNIT13_LESSONS,
+  ...UNIT14_LESSONS,
+  ...UNIT15_LESSONS,
+  ...UNIT16_LESSONS,
   "u4-l1": {
     id: "u4-l1",
     unitId: "unit-4",
@@ -2531,6 +2546,56 @@ export const INTERMEDIATE_UNITS_META = [
     title: "Stories & social life",
     description: "Friends, parties, weekend stories, light past tense vs past (ongoing) — ~12 lessons.",
     lessonIds: ["u11-l1", "u11-l2", "u11-l3", "u11-l4", "u11-l5", "u11-l6", "u11-l7", "u11-l8", "u11-l9", "u11-l10", "u11-l11", "u11-l12"],
+    unlocked: true,
+    track: "intermediate" as const,
+  },
+  {
+    id: "unit-12",
+    number: 12,
+    level: "A2–B1" as const,
+    title: "Everyday favors & shopping",
+    description: "Direct, indirect, and double object pronouns (lo/la, te lo, se lo) in errands & store exchanges.",
+    lessonIds: ["u12-l1", "u12-l2", "u12-l3", "u12-l4", "u12-l5", "u12-l6", "u12-l7", "u12-l8", "u12-l9", "u12-l10", "u12-l11", "u12-l12"],
+    unlocked: true,
+    track: "intermediate" as const,
+  },
+  {
+    id: "unit-13",
+    number: 13,
+    level: "B1" as const,
+    title: "Reasons, travel & trade-offs",
+    description: "Por vs. para, comparatives (mejor, peor, tan…como), budgets, and travel choices.",
+    lessonIds: ["u13-l1", "u13-l2", "u13-l3", "u13-l4", "u13-l5", "u13-l6", "u13-l7", "u13-l8", "u13-l9", "u13-l10", "u13-l11", "u13-l12"],
+    unlocked: true,
+    track: "intermediate" as const,
+  },
+  {
+    id: "unit-14",
+    number: 14,
+    level: "B1" as const,
+    title: "Instructions, advice & habits",
+    description: "Informal & polite commands (tú, usted, ustedes) and everyday reflexive verbs.",
+    lessonIds: ["u14-l1", "u14-l2", "u14-l3", "u14-l4", "u14-l5", "u14-l6", "u14-l7", "u14-l8", "u14-l9", "u14-l10", "u14-l11", "u14-l12"],
+    unlocked: true,
+    track: "intermediate" as const,
+  },
+  {
+    id: "unit-15",
+    number: 15,
+    level: "B1" as const,
+    title: "Life experience & recent news",
+    description: "Present perfect (haber + participio, irregulars), acabar de, ya / todavía no, vs. preterite.",
+    lessonIds: ["u15-l1", "u15-l2", "u15-l3", "u15-l4", "u15-l5", "u15-l6", "u15-l7", "u15-l8", "u15-l9", "u15-l10", "u15-l11", "u15-l12"],
+    unlocked: true,
+    track: "intermediate" as const,
+  },
+  {
+    id: "unit-16",
+    number: 16,
+    level: "B1" as const,
+    title: "Wishes, doubts & real-world fluency",
+    description: "Polite conditional, present subjunctive intro (espero que, ojalá, no creo que) + B1 Capstone.",
+    lessonIds: ["u16-l1", "u16-l2", "u16-l3", "u16-l4", "u16-l5", "u16-l6", "u16-l7", "u16-l8", "u16-l9", "u16-l10", "u16-l11", "u16-l12"],
     unlocked: true,
     track: "intermediate" as const,
   },
