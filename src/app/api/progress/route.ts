@@ -5,8 +5,11 @@ import { getDb, hasDatabase } from "@/db";
 import { users } from "@/db/schema";
 import { isPlaceholderName } from "@/lib/display-name";
 import { progressSchema } from "@/lib/progress-schema";
+import { mergeDailyXpHistory, mergeLessonResults } from "@/lib/scoring";
+import { mergeSkillScores } from "@/lib/skills";
 import { mergeSrsCards, type SrsCards } from "@/lib/srs";
 import { mergeStreakFields } from "@/lib/streak";
+import type { LessonResults, SkillScores } from "@/lib/types";
 
 const NO_STORE_HEADERS = {
   "Cache-Control": "private, no-store, no-cache, max-age=0, must-revalidate",
@@ -146,6 +149,12 @@ export async function GET() {
           srsCards: updated.srsCards ?? {},
           skippedUnitIds: updated.skippedUnitIds ?? [],
           recommendedUnitId: updated.recommendedUnitId,
+          lessonResults: updated.lessonResults ?? {},
+          skillScores: updated.skillScores ?? {},
+          dailyXpHistory: updated.dailyXpHistory ?? {},
+          streakFreezes: updated.streakFreezes ?? 0,
+          lastFreezeEarnedStreak: updated.lastFreezeEarnedStreak ?? 0,
+          freezeUsedDate: updated.freezeUsedDate ?? null,
         },
       },
       { headers: NO_STORE_HEADERS }
@@ -171,6 +180,12 @@ export async function GET() {
         srsCards: row.srsCards ?? {},
         skippedUnitIds: row.skippedUnitIds ?? [],
         recommendedUnitId: row.recommendedUnitId,
+        lessonResults: row.lessonResults ?? {},
+        skillScores: row.skillScores ?? {},
+        dailyXpHistory: row.dailyXpHistory ?? {},
+        streakFreezes: row.streakFreezes ?? 0,
+        lastFreezeEarnedStreak: row.lastFreezeEarnedStreak ?? 0,
+        freezeUsedDate: row.freezeUsedDate ?? null,
       },
     },
     { headers: NO_STORE_HEADERS }
@@ -268,6 +283,30 @@ export async function PUT(req: Request) {
       incoming.recommendedUnitId !== undefined
         ? incoming.recommendedUnitId
         : existing.recommendedUnitId,
+    lessonResults: mergeLessonResults(
+      (existing.lessonResults as LessonResults | null) ?? {},
+      incoming.lessonResults ?? {}
+    ),
+    skillScores: mergeSkillScores(
+      (existing.skillScores as SkillScores | null) ?? {},
+      incoming.skillScores ?? {}
+    ),
+    dailyXpHistory: mergeDailyXpHistory(
+      (existing.dailyXpHistory as Record<string, number> | null) ?? {},
+      incoming.dailyXpHistory ?? {}
+    ),
+    streakFreezes:
+      incoming.streakFreezes !== undefined
+        ? incoming.streakFreezes
+        : (existing.streakFreezes ?? 0),
+    lastFreezeEarnedStreak: Math.max(
+      existing.lastFreezeEarnedStreak ?? 0,
+      incoming.lastFreezeEarnedStreak ?? 0
+    ),
+    freezeUsedDate:
+      incoming.freezeUsedDate !== undefined
+        ? incoming.freezeUsedDate
+        : (existing.freezeUsedDate ?? null),
     updatedAt: new Date(),
   };
 
@@ -296,6 +335,12 @@ export async function PUT(req: Request) {
         srsCards: updated.srsCards ?? {},
         skippedUnitIds: updated.skippedUnitIds ?? [],
         recommendedUnitId: updated.recommendedUnitId,
+        lessonResults: updated.lessonResults ?? {},
+        skillScores: updated.skillScores ?? {},
+        dailyXpHistory: updated.dailyXpHistory ?? {},
+        streakFreezes: updated.streakFreezes ?? 0,
+        lastFreezeEarnedStreak: updated.lastFreezeEarnedStreak ?? 0,
+        freezeUsedDate: updated.freezeUsedDate ?? null,
       },
     },
     { headers: NO_STORE_HEADERS }

@@ -5,17 +5,21 @@ import { persist } from "zustand/middleware";
 import type {
   AnswerConfidence,
   DemoUser,
+  LessonGradeTier,
   StartingLevel,
   SyncDirtyField,
 } from "@/lib/types";
 import { DEMO_USER as DEFAULT_USER } from "@/lib/mock-data";
 import {
+  enrollLearnedCard,
   ensureDueSoon,
   gradeAgain,
   gradeGood,
   gradeGoodUnsure,
   type SrsCards,
 } from "@/lib/srs";
+import { mergeDailyXpHistory, upsertLessonResult } from "@/lib/scoring";
+import { applySkillAttempts, type SkillAttemptSample } from "@/lib/skills";
 import {
   beginnerLessonIds,
   BEGINNER_UNIT_IDS,
@@ -27,7 +31,7 @@ import {
   UNIT_2_ID,
   unit1LessonIds,
 } from "@/lib/placement";
-import { applyLessonDay, applyStreakRollover } from "@/lib/streak";
+import { applyLessonDay, applyStreakRollover, localDateKey } from "@/lib/streak";
 
 interface UserState {
   user: DemoUser;
@@ -53,6 +57,21 @@ interface UserState {
    */
   awardActivityXp: (amount: number) => void;
   completeLesson: (lessonId: string, earnedXp: number) => void;
+  /** Persist lesson/checkpoint score & tier (keeps best + latest). */
+  recordLessonResult: (
+    lessonId: string,
+    run: {
+      score: number;
+      tier: LessonGradeTier;
+      passed: boolean;
+      distinction: boolean;
+      durationMs?: number;
+    }
+  ) => void;
+  /** Update 5-skill EWMA scores from graded exercises in a lesson or drill. */
+  recordSkillAttempts: (samples: SkillAttemptSample[]) => void;
+  /** Auto-enroll cleanly learned word cards into SRS (3-day initial interval). */
+  enrollLessonWords: (wordIds: string[]) => void;
   markWeak: (wordIds: string[]) => void;
   clearWeak: (wordId: string) => void;
   /**
@@ -99,6 +118,12 @@ function withPlacementDefaults(user: DemoUser): DemoUser {
     gotItAt: user.gotItAt ?? {},
     lastStreakDate: user.lastStreakDate ?? null,
     dirtyFields: user.dirtyFields ?? [],
+    lessonResults: user.lessonResults ?? {},
+    skillScores: user.skillScores ?? {},
+    dailyXpHistory: user.dailyXpHistory ?? {},
+    streakFreezes: user.streakFreezes ?? 0,
+    lastFreezeEarnedStreak: user.lastFreezeEarnedStreak ?? 0,
+    freezeUsedDate: user.freezeUsedDate ?? null,
     recommendedUnitId:
       user.recommendedUnitId ??
       recommendedUnitForLevel(user.startingLevel ?? "absolute_beginner"),
@@ -185,6 +210,10 @@ export const useUserStore = create<UserState>()(
         if (!(amount > 0)) return;
         const { user } = get();
         const day = applyLessonDay(user, amount);
+        const today = localDateKey();
+        const dailyXpHistory = mergeDailyXpHistory(user.dailyXpHistory, {
+          [today]: day.dailyXp,
+        });
         set({
           user: {
             ...user,
@@ -192,6 +221,11 @@ export const useUserStore = create<UserState>()(
             dailyXp: day.dailyXp,
             streak: day.streak,
             lastStreakDate: day.lastStreakDate,
+            streakFreezes: day.streakFreezes ?? user.streakFreezes ?? 0,
+            lastFreezeEarnedStreak:
+              day.lastFreezeEarnedStreak ?? user.lastFreezeEarnedStreak ?? 0,
+            freezeUsedDate: day.freezeUsedDate ?? user.freezeUsedDate ?? null,
+            dailyXpHistory,
           },
         });
       },
@@ -199,6 +233,10 @@ export const useUserStore = create<UserState>()(
         const { user } = get();
         const already = user.completedLessonIds.includes(lessonId);
         const day = applyLessonDay(user, earnedXp);
+        const today = localDateKey();
+        const dailyXpHistory = mergeDailyXpHistory(user.dailyXpHistory, {
+          [today]: day.dailyXp,
+        });
         set({
           user: {
             ...user,
@@ -206,10 +244,48 @@ export const useUserStore = create<UserState>()(
             dailyXp: day.dailyXp,
             streak: day.streak,
             lastStreakDate: day.lastStreakDate,
+            streakFreezes: day.streakFreezes ?? user.streakFreezes ?? 0,
+            lastFreezeEarnedStreak:
+              day.lastFreezeEarnedStreak ?? user.lastFreezeEarnedStreak ?? 0,
+            freezeUsedDate: day.freezeUsedDate ?? user.freezeUsedDate ?? null,
+            dailyXpHistory,
             completedLessonIds: already
               ? user.completedLessonIds
               : [...user.completedLessonIds, lessonId],
           },
+        });
+      },
+      recordLessonResult: (lessonId, run) =>
+        set((s) => ({
+          user: {
+            ...s.user,
+            lessonResults: {
+              ...(s.user.lessonResults ?? {}),
+              [lessonId]: upsertLessonResult(s.user.lessonResults?.[lessonId], run),
+            },
+          },
+        })),
+      recordSkillAttempts: (samples) => {
+        if (!samples.length) return;
+        set((s) => ({
+          user: {
+            ...s.user,
+            skillScores: applySkillAttempts(s.user.skillScores, samples),
+          },
+        }));
+      },
+      enrollLessonWords: (wordIds) => {
+        if (!wordIds.length) return;
+        set((s) => {
+          const now = new Date();
+          const srsCards: SrsCards = { ...(s.user.srsCards ?? {}) };
+          let added = false;
+          for (const id of wordIds) {
+            if (srsCards[id]) continue;
+            srsCards[id] = enrollLearnedCard(undefined, now);
+            added = true;
+          }
+          return added ? { user: { ...s.user, srsCards } } : {};
         });
       },
       markWeak: (wordIds) =>

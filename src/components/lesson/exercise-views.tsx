@@ -59,10 +59,16 @@ export interface SubmitDetail {
   missedLineIndices?: number[];
   /** The learner skipped instead of answering — 0 XP, no penalty. */
   skipped?: boolean;
+  /** True when the learner needed a soft near-miss retry before succeeding. */
+  nearMiss?: boolean;
+  /** True when the learner opened a hint before submitting. */
+  hintUsed?: boolean;
 }
 
 interface CommonProps {
   disabled?: boolean;
+  /** Hide hints during formal Unit Checkpoints. */
+  hideHints?: boolean;
   onSubmit: (
     correct: boolean,
     confidence?: AnswerConfidence,
@@ -84,6 +90,7 @@ function resultOptionClass(result: AnswerResult): string | null {
 export function SelectView({
   exercise,
   disabled,
+  hideHints,
   onSubmit,
 }: CommonProps & { exercise: SelectExercise | SituationalChooseExercise }) {
   const [selected, setSelected] = useState<number | null>(null);
@@ -149,12 +156,14 @@ export function SelectView({
           );
         })}
       </div>
-      <HintReveal
-        key={exercise.id}
-        hint={exercise.hint}
-        label="Not sure? Get a hint"
-        onReveal={() => setHintUsed(true)}
-      />
+      {!hideHints && (
+        <HintReveal
+          key={exercise.id}
+          hint={exercise.hint}
+          label="Not sure? Get a hint"
+          onReveal={() => setHintUsed(true)}
+        />
+      )}
       <Button
         className="min-h-12 w-full touch-manipulation"
         size="lg"
@@ -164,7 +173,7 @@ export function SelectView({
           const correct =
             displayOptions[selected]?.originalIndex === exercise.correctIndex;
           setResult(correct ? "correct" : "wrong");
-          onSubmit(correct, hintUsed ? "unsure" : "certain");
+          onSubmit(correct, hintUsed ? "unsure" : "certain", { hintUsed });
         }}
       >
         Check
@@ -285,8 +294,9 @@ export function TapChipsView({
   const check = () => {
     const ok = chipSequencesMatch(built, exercise.correctOrder);
     if (ok) {
+      const usedNearMiss = nearMissUsed;
       setNearMissUsed(false);
-      onSubmit(true);
+      onSubmit(true, undefined, { nearMiss: usedNearMiss });
       return;
     }
     if (!nearMissUsed && isChipNearMiss(built, exercise.correctOrder)) {
@@ -399,12 +409,14 @@ export function TapChipsView({
 export function TranslateView({
   exercise,
   disabled,
+  hideHints,
   onSubmit,
 }: CommonProps & { exercise: TranslateExercise }) {
   const [value, setValue] = useState("");
   const [nearMissUsed, setNearMissUsed] = useState(false);
   // Opened the hint this attempt → a correct answer counts as "unsure" for SRS.
   const [hintUsed, setHintUsed] = useState(false);
+  const toEnglish = exercise.direction === "es-en";
 
   useEffect(() => {
     setValue("");
@@ -415,20 +427,26 @@ export function TranslateView({
   const check = () => {
     const ok = exercise.acceptedAnswers.some((a) => typedAnswerMatches(a, value));
     if (ok) {
+      const usedNearMiss = nearMissUsed;
       setNearMissUsed(false);
-      onSubmit(true, hintUsed ? "unsure" : "certain");
+      onSubmit(true, hintUsed ? "unsure" : "certain", {
+        nearMiss: usedNearMiss,
+        hintUsed,
+      });
       return;
     }
     if (!nearMissUsed && isNearMissIgnoringSubjectPronouns(value, exercise.acceptedAnswers)) {
       setNearMissUsed(true);
       return;
     }
-    onSubmit(false);
+    onSubmit(false, undefined, { hintUsed });
   };
 
   return (
     <div className="space-y-4">
-      <HintReveal key={exercise.id} hint={exercise.hint} onReveal={() => setHintUsed(true)} />
+      {!hideHints && (
+        <HintReveal key={exercise.id} hint={exercise.hint} onReveal={() => setHintUsed(true)} />
+      )}
       <input
         type="text"
         value={value}
@@ -437,14 +455,16 @@ export function TranslateView({
         onKeyDown={(e) => {
           if (e.key === "Enter" && value.trim() && !disabled) check();
         }}
-        placeholder="Type in Spanish…"
+        placeholder={toEnglish ? "Type in English…" : "Type in Spanish…"}
         className="h-14 w-full max-w-full rounded-2xl border-2 border-slate-200 px-4 text-lg font-medium outline-none focus:border-emerald-400"
         autoCapitalize="off"
         autoCorrect="off"
       />
-      <p className="text-xs text-slate-500">
-        Accents are optional (e.g. perdón = perdon).
-      </p>
+      {!toEnglish && (
+        <p className="text-xs text-slate-500">
+          Accents are optional (e.g. perdón = perdon).
+        </p>
+      )}
       {nearMissUsed && (
         <div
           role="status"
@@ -471,6 +491,7 @@ export function TranslateView({
 export function ListeningChooseView({
   exercise,
   disabled,
+  hideHints,
   onSubmit,
 }: CommonProps & { exercise: ListeningChooseExercise }) {
   const [selected, setSelected] = useState<number | null>(null);
@@ -585,12 +606,14 @@ export function ListeningChooseView({
           );
         })}
       </div>
-      <HintReveal
-        key={exercise.id}
-        hint={exercise.hint}
-        label="Not sure? Get a hint"
-        onReveal={() => setHintUsed(true)}
-      />
+      {!hideHints && (
+        <HintReveal
+          key={exercise.id}
+          hint={exercise.hint}
+          label="Not sure? Get a hint"
+          onReveal={() => setHintUsed(true)}
+        />
+      )}
       <Button
         className="min-h-12 w-full touch-manipulation"
         size="lg"
@@ -600,7 +623,7 @@ export function ListeningChooseView({
           const correct =
             displayOptions[selected]?.originalIndex === exercise.correctIndex;
           setResult(correct ? "correct" : "wrong");
-          onSubmit(correct, hintUsed ? "unsure" : "certain");
+          onSubmit(correct, hintUsed ? "unsure" : "certain", { hintUsed });
         }}
       >
         Check
@@ -772,6 +795,7 @@ export function MatchPairsView({
 export function FillBlankView({
   exercise,
   disabled,
+  hideHints,
   onSubmit,
 }: CommonProps & { exercise: FillBlankExercise | ClozeExercise }) {
   const [value, setValue] = useState("");
@@ -806,15 +830,19 @@ export function FillBlankView({
   const check = () => {
     const ok = exercise.acceptedAnswers.some((a) => answersMatch(a, value));
     if (ok) {
+      const usedNearMiss = nearMissUsed;
       setNearMissUsed(false);
-      onSubmit(true, hintUsed ? "unsure" : "certain");
+      onSubmit(true, hintUsed ? "unsure" : "certain", {
+        nearMiss: usedNearMiss,
+        hintUsed,
+      });
       return;
     }
     if (!nearMissUsed && isNearMiss(value, exercise.acceptedAnswers)) {
       setNearMissUsed(true);
       return;
     }
-    onSubmit(false);
+    onSubmit(false, undefined, { hintUsed });
   };
 
   return (
@@ -860,7 +888,9 @@ export function FillBlankView({
         </span>
         {parts.slice(1).join("___")}
       </div>
-      <HintReveal key={exercise.id} hint={hintFor(exercise)} onReveal={() => setHintUsed(true)} />
+      {!hideHints && (
+        <HintReveal key={exercise.id} hint={hintFor(exercise)} onReveal={() => setHintUsed(true)} />
+      )}
       <input
         type="text"
         value={value}
@@ -904,6 +934,7 @@ export function FillBlankView({
 export function DictationView({
   exercise,
   disabled,
+  hideHints,
   onSubmit,
 }: CommonProps & { exercise: DictationExercise }) {
   const [value, setValue] = useState("");
@@ -933,15 +964,19 @@ export function DictationView({
   const check = () => {
     const ok = exercise.acceptedAnswers.some((a) => answersMatch(a, value));
     if (ok) {
+      const usedNearMiss = nearMissUsed;
       setNearMissUsed(false);
-      onSubmit(true, hintUsed ? "unsure" : "certain");
+      onSubmit(true, hintUsed ? "unsure" : "certain", {
+        nearMiss: usedNearMiss,
+        hintUsed,
+      });
       return;
     }
     if (!nearMissUsed && isNearMiss(value, exercise.acceptedAnswers)) {
       setNearMissUsed(true);
       return;
     }
-    onSubmit(false);
+    onSubmit(false, undefined, { hintUsed });
   };
 
   return (
@@ -961,7 +996,9 @@ export function DictationView({
         <SpeedToggle rate={rate} onChange={changeRate} disabled={disabled} />
         <p className="text-xs text-violet-700/80">Spanish practice audio — type exactly what you hear</p>
       </div>
-      <HintReveal key={exercise.id} hint={exercise.hint} onReveal={() => setHintUsed(true)} />
+      {!hideHints && (
+        <HintReveal key={exercise.id} hint={exercise.hint} onReveal={() => setHintUsed(true)} />
+      )}
       <input
         type="text"
         value={value}
@@ -1005,6 +1042,7 @@ export function DictationView({
 export function ConjugateView({
   exercise,
   disabled,
+  hideHints,
   onSubmit,
 }: CommonProps & { exercise: ConjugateExercise }) {
   const [value, setValue] = useState("");
@@ -1029,8 +1067,12 @@ export function ConjugateView({
   const check = () => {
     const ok = exercise.acceptedAnswers.some((a) => typedAnswerMatches(a, value));
     if (ok) {
+      const usedNearMiss = nearMissUsed;
       setNearMissUsed(false);
-      onSubmit(true, hintUsed ? "unsure" : "certain");
+      onSubmit(true, hintUsed ? "unsure" : "certain", {
+        nearMiss: usedNearMiss,
+        hintUsed,
+      });
       return;
     }
     if (!nearMissUsed) {
@@ -1045,7 +1087,7 @@ export function ConjugateView({
         return;
       }
     }
-    onSubmit(false);
+    onSubmit(false, undefined, { hintUsed });
   };
 
   const missTitle = conjugateMiss
@@ -1078,7 +1120,9 @@ export function ConjugateView({
           Type the conjugated form for this person.
         </p>
       </div>
-      <HintReveal key={exercise.id} hint={hintFor(exercise)} onReveal={() => setHintUsed(true)} />
+      {!hideHints && (
+        <HintReveal key={exercise.id} hint={hintFor(exercise)} onReveal={() => setHintUsed(true)} />
+      )}
       <input
         type="text"
         value={value}
@@ -1118,10 +1162,12 @@ export function ConjugateView({
 export function ExerciseRenderer({
   exercise,
   disabled,
+  hideHints,
   onSubmit,
 }: {
   exercise: Exercise;
   disabled?: boolean;
+  hideHints?: boolean;
   onSubmit: (
     correct: boolean,
     confidence?: AnswerConfidence,
@@ -1136,6 +1182,7 @@ export function ExerciseRenderer({
         <SelectView
           exercise={exercise}
           disabled={disabled}
+          hideHints={hideHints}
           onSubmit={onSubmit}
         />
       );
@@ -1144,6 +1191,7 @@ export function ExerciseRenderer({
         <SelectView
           exercise={exercise}
           disabled={disabled}
+          hideHints={hideHints}
           onSubmit={onSubmit}
         />
       );
@@ -1160,6 +1208,7 @@ export function ExerciseRenderer({
         <TranslateView
           exercise={exercise}
           disabled={disabled}
+          hideHints={hideHints}
           onSubmit={onSubmit}
         />
       );
@@ -1168,6 +1217,7 @@ export function ExerciseRenderer({
         <ListeningChooseView
           exercise={exercise}
           disabled={disabled}
+          hideHints={hideHints}
           onSubmit={onSubmit}
         />
       );
@@ -1185,6 +1235,7 @@ export function ExerciseRenderer({
         <FillBlankView
           exercise={exercise}
           disabled={disabled}
+          hideHints={hideHints}
           onSubmit={onSubmit}
         />
       );
@@ -1201,6 +1252,7 @@ export function ExerciseRenderer({
         <DictationView
           exercise={exercise}
           disabled={disabled}
+          hideHints={hideHints}
           onSubmit={onSubmit}
         />
       );
@@ -1217,6 +1269,7 @@ export function ExerciseRenderer({
         <ConjugateView
           exercise={exercise}
           disabled={disabled}
+          hideHints={hideHints}
           onSubmit={onSubmit}
         />
       );

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
+  Award,
   BookOpen,
   Check,
   HeartPulse,
@@ -10,6 +11,7 @@ import {
   Plane,
   Play,
   RotateCcw,
+  ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
 import { UNITS, getLesson, lessonCreditedXp } from "@/lib/mock-data";
@@ -20,6 +22,7 @@ import {
   isUnit1QuickReview,
   unitBadgeLabel,
 } from "@/lib/placement";
+import { isCheckpointLesson, tierLabel } from "@/lib/scoring";
 import { useUserStore } from "@/store/user-store";
 import { cn } from "@/lib/utils";
 
@@ -43,6 +46,7 @@ interface UnitPathProps {
 export function UnitPath({ unitImageIds = [] }: UnitPathProps) {
   const user = useUserStore((s) => s.user);
   const completed = user.completedLessonIds;
+  const lessonResults = user.lessonResults ?? {};
   let lastTrack: string | null = null;
 
   return (
@@ -160,34 +164,53 @@ export function UnitPath({ unitImageIds = [] }: UnitPathProps) {
                   const lesson = getLesson(lessonId);
                   if (!lesson) return null;
                   const done = completed.includes(lessonId);
+                  const checkpoint = isCheckpointLesson(lesson);
+                  const result = lessonResults[lessonId];
+                  const tierBadge = result
+                    ? tierLabel(result.bestTier, checkpoint)
+                    : null;
                   return (
                     <li key={lessonId}>
                       <Link
                         href={`/lesson/${lessonId}`}
                         className={cn(
                           "group flex min-h-[72px] touch-manipulation items-stretch gap-3 rounded-2xl border-2 bg-white p-3 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md sm:gap-4 sm:p-4",
-                          done
-                            ? "border-emerald-200 hover:border-emerald-400"
-                            : quickReview
-                              ? "border-slate-200 hover:border-slate-400"
-                              : intermediate
-                                ? "border-violet-200 hover:border-violet-400"
-                                : "border-amber-200 hover:border-amber-400"
+                          checkpoint
+                            ? result?.passed
+                              ? "border-amber-300 bg-amber-50/40 hover:border-amber-400"
+                              : "border-indigo-300 bg-indigo-50/30 hover:border-indigo-400"
+                            : done
+                              ? "border-emerald-200 hover:border-emerald-400"
+                              : quickReview
+                                ? "border-slate-200 hover:border-slate-400"
+                                : intermediate
+                                  ? "border-violet-200 hover:border-violet-400"
+                                  : "border-amber-200 hover:border-amber-400"
                         )}
                       >
                         <div
                           className={cn(
                             "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-white shadow-inner sm:h-14 sm:w-14",
-                            done
-                              ? "bg-emerald-500"
-                              : quickReview
-                                ? "bg-slate-400"
-                                : intermediate
-                                  ? "bg-violet-500"
-                                  : "bg-amber-400"
+                            checkpoint
+                              ? result?.passed
+                                ? "bg-amber-500"
+                                : "bg-indigo-600"
+                              : done
+                                ? "bg-emerald-500"
+                                : quickReview
+                                  ? "bg-slate-400"
+                                  : intermediate
+                                    ? "bg-violet-500"
+                                    : "bg-amber-400"
                           )}
                         >
-                          {done ? (
+                          {checkpoint ? (
+                            result?.passed ? (
+                              <Award className="h-7 w-7" strokeWidth={2.5} />
+                            ) : (
+                              <ShieldCheck className="h-7 w-7" strokeWidth={2.5} />
+                            )
+                          ) : done ? (
                             <Check className="h-7 w-7" strokeWidth={3} />
                           ) : (
                             <span className="text-lg font-extrabold">
@@ -200,24 +223,46 @@ export function UnitPath({ unitImageIds = [] }: UnitPathProps) {
                             <h3 className="text-base font-bold text-slate-900 group-hover:text-emerald-700">
                               {lesson.title}
                             </h3>
-                            <span
-                              className={cn(
-                                "rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide",
-                                done
-                                  ? "bg-emerald-100 text-emerald-700"
+                            {checkpoint && (
+                              <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-indigo-800">
+                                Checkpoint · 80%
+                              </span>
+                            )}
+                            {result && tierBadge ? (
+                              <span
+                                className={cn(
+                                  "rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide tabular-nums",
+                                  result.bestTier === "gold"
+                                    ? "bg-amber-100 text-amber-800"
+                                    : result.bestTier === "silver"
+                                      ? "bg-sky-100 text-sky-800"
+                                      : result.bestTier === "bronze"
+                                        ? "bg-emerald-100 text-emerald-700"
+                                        : "bg-slate-100 text-slate-600"
+                                )}
+                              >
+                                {tierBadge} · {result.bestScore}%
+                              </span>
+                            ) : (
+                              <span
+                                className={cn(
+                                  "rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide",
+                                  done
+                                    ? "bg-emerald-100 text-emerald-700"
+                                    : quickReview
+                                      ? "bg-slate-100 text-slate-600"
+                                      : intermediate
+                                        ? "bg-violet-100 text-violet-800"
+                                        : "bg-amber-100 text-amber-800"
+                                )}
+                              >
+                                {done
+                                  ? "Review"
                                   : quickReview
-                                    ? "bg-slate-100 text-slate-600"
-                                    : intermediate
-                                      ? "bg-violet-100 text-violet-800"
-                                      : "bg-amber-100 text-amber-800"
-                              )}
-                            >
-                              {done
-                                ? "Review"
-                                : quickReview
-                                  ? "Optional"
-                                  : "Play"}
-                            </span>
+                                    ? "Optional"
+                                    : "Play"}
+                              </span>
+                            )}
                           </div>
                           <p className="mt-0.5 line-clamp-2 text-sm text-slate-500">
                             {lesson.description}

@@ -11,6 +11,8 @@ import {
   type SyncDirtyField,
 } from "@/lib/types";
 import { localDateKey, mergeStreakFields } from "@/lib/streak";
+import { mergeDailyXpHistory, mergeLessonResults } from "@/lib/scoring";
+import { mergeSkillScores } from "@/lib/skills";
 
 const DEBOUNCE_MS = 750;
 
@@ -35,6 +37,12 @@ type ProgressPayload = {
   archivedWordIds: string[];
   gotItAt: Record<string, string>;
   srsCards: DemoUser["srsCards"];
+  lessonResults: DemoUser["lessonResults"];
+  skillScores: DemoUser["skillScores"];
+  dailyXpHistory: DemoUser["dailyXpHistory"];
+  streakFreezes: number;
+  lastFreezeEarnedStreak: number;
+  freezeUsedDate: string | null;
 };
 
 /**
@@ -59,6 +67,12 @@ function buildProgressPayload(
     archivedWordIds: user.archivedWordIds ?? [],
     gotItAt: user.gotItAt ?? {},
     srsCards: user.srsCards ?? {},
+    lessonResults: user.lessonResults ?? {},
+    skillScores: user.skillScores ?? {},
+    dailyXpHistory: user.dailyXpHistory ?? {},
+    streakFreezes: user.streakFreezes ?? 0,
+    lastFreezeEarnedStreak: user.lastFreezeEarnedStreak ?? 0,
+    freezeUsedDate: user.freezeUsedDate ?? null,
   };
   // A placeholder is never an edit worth pushing, even if flagged.
   if (dirty.has("name") && !isPlaceholderName(user.name)) {
@@ -123,6 +137,12 @@ function progressFingerprint(user: DemoUser): string {
     srsCards: user.srsCards ?? {},
     skippedUnitIds: user.skippedUnitIds ?? [],
     recommendedUnitId: user.recommendedUnitId ?? null,
+    lessonResults: user.lessonResults ?? {},
+    skillScores: user.skillScores ?? {},
+    dailyXpHistory: user.dailyXpHistory ?? {},
+    streakFreezes: user.streakFreezes ?? 0,
+    lastFreezeEarnedStreak: user.lastFreezeEarnedStreak ?? 0,
+    freezeUsedDate: user.freezeUsedDate ?? null,
   });
 }
 
@@ -218,6 +238,21 @@ function applyMergedProgress(
           !dirty.has("placement") && p.recommendedUnitId
             ? p.recommendedUnitId
             : s.user.recommendedUnitId,
+        lessonResults: mergeLessonResults(s.user.lessonResults, p.lessonResults),
+        skillScores: mergeSkillScores(s.user.skillScores, p.skillScores),
+        dailyXpHistory: mergeDailyXpHistory(s.user.dailyXpHistory, p.dailyXpHistory),
+        streakFreezes:
+          typeof p.streakFreezes === "number"
+            ? p.streakFreezes
+            : (s.user.streakFreezes ?? 0),
+        lastFreezeEarnedStreak: Math.max(
+          s.user.lastFreezeEarnedStreak ?? 0,
+          typeof p.lastFreezeEarnedStreak === "number" ? p.lastFreezeEarnedStreak : 0
+        ),
+        freezeUsedDate:
+          p.freezeUsedDate !== undefined
+            ? p.freezeUsedDate
+            : (s.user.freezeUsedDate ?? null),
       },
     };
   });

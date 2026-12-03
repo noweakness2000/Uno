@@ -14,10 +14,16 @@ export function shiftDateKey(key: string, days: number): string {
   return localDateKey(dt);
 }
 
+export const STREAK_FREEZE_STEP = 7;
+export const MAX_STREAK_FREEZES = 2;
+
 export type StreakFields = {
   streak: number;
   dailyXp: number;
   lastStreakDate?: string | null;
+  streakFreezes?: number;
+  lastFreezeEarnedStreak?: number;
+  freezeUsedDate?: string | null;
 };
 
 export type DailyXpFields = Pick<StreakFields, "dailyXp" | "lastStreakDate">;
@@ -58,15 +64,28 @@ export function applyStreakRollover<T extends StreakFields>(
     typeof todayOrNow === "string" ? todayOrNow : localDateKey(todayOrNow);
   const last = user.lastStreakDate || "";
   if (last && last >= today) return user;
-  if (last && last === shiftDateKey(today, -1)) {
+  const yesterday = shiftDateKey(today, -1);
+  if (last && last === yesterday) {
     if (user.dailyXp === 0) return user;
     return { ...user, dailyXp: 0 };
+  }
+  // Auto-protect a single missed calendar day if the learner banked a Streak Freeze.
+  const twoDaysAgo = shiftDateKey(today, -2);
+  const freezes = Math.max(0, user.streakFreezes ?? 0);
+  if (last && last === twoDaysAgo && user.streak > 0 && freezes > 0) {
+    return {
+      ...user,
+      dailyXp: 0,
+      lastStreakDate: yesterday,
+      streakFreezes: freezes - 1,
+      freezeUsedDate: yesterday,
+    };
   }
   if (user.streak === 0 && user.dailyXp === 0) return user;
   return { ...user, streak: 0, dailyXp: 0 };
 }
 
-/** Apply a completed lesson to streak / today's XP. */
+/** Apply a completed lesson or practice activity to streak, today's XP, and earned freezes. */
 export function applyLessonDay(
   user: StreakFields,
   earnedXp: number,
@@ -74,19 +93,43 @@ export function applyLessonDay(
 ): StreakFields {
   const today = localDateKey(now);
   const last = user.lastStreakDate || "";
+  const prevFreezes = Math.max(0, Math.min(MAX_STREAK_FREEZES, user.streakFreezes ?? 0));
+  const prevEarnedAt = Math.max(0, user.lastFreezeEarnedStreak ?? 0);
+
+  let nextStreak: number;
+  let nextDailyXp: number;
   if (last === today) {
-    return {
-      streak: Math.max(user.streak, 1),
-      dailyXp: user.dailyXp + earnedXp,
-      lastStreakDate: today,
-    };
+    nextStreak = Math.max(user.streak, 1);
+    nextDailyXp = user.dailyXp + earnedXp;
+  } else {
+    const yesterday = shiftDateKey(today, -1);
+    nextStreak = last === yesterday ? Math.max(user.streak, 0) + 1 : 1;
+    nextDailyXp = earnedXp;
   }
-  const yesterday = shiftDateKey(today, -1);
-  return {
-    streak: last === yesterday ? Math.max(user.streak, 0) + 1 : 1,
-    dailyXp: earnedXp,
+
+  let nextFreezes = prevFreezes;
+  let nextEarnedAt = prevEarnedAt;
+  const milestone = Math.floor(nextStreak / STREAK_FREEZE_STEP) * STREAK_FREEZE_STEP;
+  if (milestone >= STREAK_FREEZE_STEP && milestone > prevEarnedAt) {
+    nextFreezes = Math.min(MAX_STREAK_FREEZES, prevFreezes + 1);
+    nextEarnedAt = milestone;
+  }
+
+  const out: StreakFields = {
+    streak: nextStreak,
+    dailyXp: nextDailyXp,
     lastStreakDate: today,
   };
+  if (user.streakFreezes !== undefined || nextFreezes > 0) {
+    out.streakFreezes = nextFreezes;
+  }
+  if (user.lastFreezeEarnedStreak !== undefined || nextEarnedAt > 0) {
+    out.lastFreezeEarnedStreak = nextEarnedAt;
+  }
+  if (user.freezeUsedDate !== undefined) {
+    out.freezeUsedDate = user.freezeUsedDate;
+  }
+  return out;
 }
 
 /**

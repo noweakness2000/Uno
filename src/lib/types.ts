@@ -94,12 +94,52 @@ export type ExerciseType =
   | "conjugate"
   | "dialogue";
 
+export type SkillKey =
+  | "vocabulary"
+  | "grammar"
+  | "listening"
+  | "reading"
+  | "writing";
+
+/** Future speaking slot preserved in schema while inactive in UI. */
+export type OptionalSkillKey = SkillKey | "speaking";
+
+export interface SkillMetric {
+  /** 0–100 exponentially weighted mastery score. */
+  score: number;
+  /** Number of graded attempts contributing to this skill. */
+  attempts: number;
+  /** ISO timestamp of most recent update. */
+  updatedAt: string;
+}
+
+export type SkillScores = Partial<Record<OptionalSkillKey, SkillMetric>>;
+
+export type LessonKind = "lesson" | "story" | "checkpoint";
+
+export type LessonGradeTier = "gold" | "silver" | "bronze" | "practice";
+
+export interface LessonResult {
+  bestScore: number;
+  lastScore: number;
+  bestTier: LessonGradeTier;
+  attempts: number;
+  passed: boolean;
+  distinction?: boolean;
+  bestDurationMs?: number;
+  lastCompletedAt: string;
+}
+
+export type LessonResults = Record<string, LessonResult>;
+
 export interface ExerciseBase {
   id: string;
   type: ExerciseType;
   prompt: string;
   explanation: string;
   wordCardIds?: string[];
+  /** Optional explicit skill tags; inferred from exercise type when omitted. */
+  skillTags?: SkillKey[];
   xp: number;
 }
 
@@ -127,6 +167,8 @@ export interface TranslateExercise extends ExerciseBase {
   type: "translate";
   acceptedAnswers: string[];
   hint?: string;
+  /** Translation direction; defaults to EN→ES when omitted. */
+  direction?: "en-es" | "es-en";
 }
 
 export interface ListeningChooseExercise extends ExerciseBase {
@@ -295,6 +337,8 @@ export interface Lesson {
   description: string;
   exercises: Exercise[];
   xpReward: number;
+  /** Optional lesson role; `-l12` lessons default to "checkpoint". */
+  kind?: LessonKind;
 }
 
 export interface Unit {
@@ -351,4 +395,16 @@ export interface DemoUser {
    * server. Persisted so an offline edit still syncs after a reload.
    */
   dirtyFields: SyncDirtyField[];
+  /** Best & latest grade per lesson/checkpoint. */
+  lessonResults: LessonResults;
+  /** Per-skill mastery scores (0–100 EWMA). */
+  skillScores: SkillScores;
+  /** Local calendar day (YYYY-MM-DD) → XP earned that day (rolling 90 days). */
+  dailyXpHistory: Record<string, number>;
+  /** Banked earned streak freezes (1 earned per 7-day streak, max 2). */
+  streakFreezes: number;
+  /** Highest 7-day streak multiple that already awarded a freeze. */
+  lastFreezeEarnedStreak: number;
+  /** Most recent local calendar day (YYYY-MM-DD) protected by a freeze. */
+  freezeUsedDate?: string | null;
 }

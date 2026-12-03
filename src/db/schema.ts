@@ -1,5 +1,6 @@
 import {
   boolean,
+  index,
   integer,
   jsonb,
   pgTable,
@@ -8,6 +9,7 @@ import {
   timestamp,
 } from "drizzle-orm/pg-core";
 import type { AdapterAccountType } from "next-auth/adapters";
+import type { LessonResults, SkillScores } from "@/lib/types";
 
 /** Auth.js users + optional Broto progress fields. */
 export const users = pgTable("users", {
@@ -34,12 +36,65 @@ export const users = pgTable("users", {
   weakWordIds: jsonb("weakWordIds").$type<string[]>().notNull().default([]),
   archivedWordIds: jsonb("archivedWordIds").$type<string[]>().notNull().default([]),
   gotItAt: jsonb("gotItAt").$type<Record<string, string>>().notNull().default({}),
-  srsCards: jsonb("srsCards").$type<Record<string, { intervalDays: number; ease: number; dueAt: string; reps: number; lastReviewedAt?: string }>>().notNull().default({}),
+  srsCards: jsonb("srsCards")
+    .$type<
+      Record<
+        string,
+        {
+          intervalDays: number;
+          ease: number;
+          dueAt: string;
+          reps: number;
+          lastReviewedAt?: string;
+        }
+      >
+    >()
+    .notNull()
+    .default({}),
   skippedUnitIds: jsonb("skippedUnitIds").$type<string[]>().notNull().default([]),
   recommendedUnitId: text("recommendedUnitId"),
+  lessonResults: jsonb("lessonResults").$type<LessonResults>().notNull().default({}),
+  skillScores: jsonb("skillScores").$type<SkillScores>().notNull().default({}),
+  dailyXpHistory: jsonb("dailyXpHistory")
+    .$type<Record<string, number>>()
+    .notNull()
+    .default({}),
+  streakFreezes: integer("streakFreezes").notNull().default(0),
+  lastFreezeEarnedStreak: integer("lastFreezeEarnedStreak").notNull().default(0),
+  freezeUsedDate: text("freezeUsedDate"),
   createdAt: timestamp("createdAt", { mode: "date" }).defaultNow().notNull(),
   updatedAt: timestamp("updatedAt", { mode: "date" }).defaultNow().notNull(),
 });
+
+/** Normalized attempt log for grading analytics, checkpoints, and trend tracking. */
+export const lessonAttempts = pgTable(
+  "lesson_attempts",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    userId: text("userId")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    lessonId: text("lessonId").notNull(),
+    lessonKind: text("lessonKind").notNull().default("lesson"),
+    score: integer("score").notNull(),
+    tier: text("tier").notNull(),
+    correctCount: integer("correctCount").notNull(),
+    nearMissCount: integer("nearMissCount").notNull().default(0),
+    wrongCount: integer("wrongCount").notNull(),
+    skippedCount: integer("skippedCount").notNull().default(0),
+    hintsUsed: integer("hintsUsed").notNull().default(0),
+    durationMs: integer("durationMs").notNull().default(0),
+    earnedXp: integer("earnedXp").notNull().default(0),
+    passed: boolean("passed").notNull().default(true),
+    createdAt: timestamp("createdAt", { mode: "date" }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("lesson_attempts_user_created_idx").on(table.userId, table.createdAt),
+    index("lesson_attempts_user_lesson_idx").on(table.userId, table.lessonId),
+  ]
+);
 
 export const accounts = pgTable(
   "accounts",
@@ -87,3 +142,4 @@ export const verificationTokens = pgTable(
 
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
+export type LessonAttemptRow = typeof lessonAttempts.$inferSelect;

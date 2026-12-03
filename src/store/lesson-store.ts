@@ -2,18 +2,23 @@
 
 import { create } from "zustand";
 import type { PlaybackRate } from "@/lib/audio";
-import type { AnswerConfidence } from "@/lib/types";
-import type { Exercise } from "@/lib/types";
+import type { AnswerConfidence, Exercise, SkillKey } from "@/lib/types";
+import type { SkillAttemptSample } from "@/lib/skills";
 
 interface LessonSessionState {
   lessonId: string | null;
+  startedAt: number;
   index: number;
   correctCount: number;
+  nearMissCount: number;
   wrongCount: number;
+  hintsUsed: number;
   earnedXp: number;
   weakWordIds: string[];
   reinforcedWordIds: string[];
   unsureWordIds: string[];
+  /** Skill samples collected during this run for 5-skill EWMA updates. */
+  skillSamples: SkillAttemptSample[];
   showFeedback: boolean;
   lastCorrect: boolean | null;
   lastExplanation: string;
@@ -44,6 +49,12 @@ interface LessonSessionState {
     correctAnswer?: string;
     /** "unsure" = the learner pressed Not sure; defaults to "certain". */
     confidence?: AnswerConfidence;
+    /** True when the learner needed a near-miss soft retry before succeeding. */
+    nearMiss?: boolean;
+    /** True when the learner revealed a hint on this item. */
+    hintUsed?: boolean;
+    /** Skills practiced by this item. */
+    skills?: SkillKey[];
     /** Skipped instead of answering: 0 XP, no SRS, no weak-word penalty. */
     skipped?: boolean;
   }) => void;
@@ -82,15 +93,19 @@ export function isPerfectLesson(s: {
 
 const initial = {
   lessonId: null as string | null,
+  startedAt: 0,
   index: 0,
   correctCount: 0,
+  nearMissCount: 0,
   wrongCount: 0,
+  hintsUsed: 0,
   earnedXp: 0,
   weakWordIds: [] as string[],
   /** Word cards answered correctly with confidence — SRS "good" at the end. */
   reinforcedWordIds: [] as string[],
   /** Word cards answered correctly but flagged Not sure — softer SRS credit. */
   unsureWordIds: [] as string[],
+  skillSamples: [] as SkillAttemptSample[],
   showFeedback: false,
   lastCorrect: null as boolean | null,
   lastExplanation: "",
@@ -104,7 +119,7 @@ const initial = {
 
 export const useLessonStore = create<LessonSessionState>((set, get) => ({
   ...initial,
-  startLesson: (lessonId) => set({ ...initial, lessonId }),
+  startLesson: (lessonId) => set({ ...initial, lessonId, startedAt: Date.now() }),
   setPlaybackRate: (rate) => set({ playbackRate: rate }),
   recordAnswer: ({
     correct,
@@ -113,6 +128,9 @@ export const useLessonStore = create<LessonSessionState>((set, get) => ({
     wordCardIds,
     correctAnswer,
     confidence = "certain",
+    nearMiss = false,
+    hintUsed = false,
+    skills = [],
     skipped = false,
   }) => {
     const ids = wordCardIds ?? [];
@@ -130,6 +148,9 @@ export const useLessonStore = create<LessonSessionState>((set, get) => ({
       }));
       return;
     }
+    const outcome = correct ? (nearMiss || hintUsed ? 0.65 : 1) : 0;
+    const nextSamples =
+      skills.length > 0 ? [{ skills, outcome }] : [];
     set((s) => ({
       showFeedback: true,
       lastCorrect: correct,
@@ -137,7 +158,9 @@ export const useLessonStore = create<LessonSessionState>((set, get) => ({
       lastExplanation: explanation,
       lastCorrectAnswer: correctAnswer ?? "",
       correctCount: s.correctCount + (correct ? 1 : 0),
+      nearMissCount: s.nearMissCount + (correct && nearMiss ? 1 : 0),
       wrongCount: s.wrongCount + (correct ? 0 : 1),
+      hintsUsed: s.hintsUsed + (hintUsed ? 1 : 0),
       earnedXp: s.earnedXp + (correct ? xp : Math.max(1, Math.floor(xp / 2))),
       weakWordIds: correct ? s.weakWordIds : union(s.weakWordIds, ids),
       reinforcedWordIds:
@@ -148,6 +171,9 @@ export const useLessonStore = create<LessonSessionState>((set, get) => ({
         correct && confidence === "unsure"
           ? union(s.unsureWordIds, ids)
           : s.unsureWordIds,
+      skillSamples: nextSamples.length
+        ? [...s.skillSamples, ...nextSamples]
+        : s.skillSamples,
     }));
   },
   continueTeach: (totalExercises) => {

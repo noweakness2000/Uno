@@ -101,6 +101,25 @@ export function gradeGoodUnsure(
   };
 }
 
+/**
+ * Auto-enroll a cleanly learned word card from a completed lesson.
+ * Leaves existing SRS cards untouched; new cards start 3 days out so lessons
+ * don't flood today's flashcard queue immediately.
+ */
+export function enrollLearnedCard(
+  prev: SrsCardState | undefined,
+  now: Date = new Date()
+): SrsCardState {
+  if (prev) return prev;
+  return {
+    intervalDays: 3,
+    ease: DEFAULT_EASE,
+    dueAt: addDays(now, 3),
+    reps: 1,
+    lastReviewedAt: now.toISOString(),
+  };
+}
+
 /** Lesson miss → ensure card is due today (do not wipe progress). */
 export function ensureDueSoon(
   prev: SrsCardState | undefined,

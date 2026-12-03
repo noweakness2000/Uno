@@ -32,6 +32,12 @@ export const DEMO_USER: DemoUser = {
   startingLevel: "absolute_beginner",
   skippedUnitIds: [],
   recommendedUnitId: "unit-1",
+  lessonResults: {},
+  skillScores: {},
+  dailyXpHistory: {},
+  streakFreezes: 0,
+  lastFreezeEarnedStreak: 0,
+  freezeUsedDate: null,
 };
 
 const LATAM_PRESENT = (forms: [string, string, string, string, string]) => [
