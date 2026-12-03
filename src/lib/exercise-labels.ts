@@ -15,6 +15,7 @@ export const EXERCISE_LABELS: Record<ExerciseType, string> = {
   dictation: "Write what you hear",
   conjugate: "Conjugate",
   dialogue: "Conversation",
+  "spot-error": "Spot & fix the error",
 };
 
 export function exerciseLabel(type: ExerciseType): string {

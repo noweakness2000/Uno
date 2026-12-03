@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { SpeakButton } from "@/components/speak-button";
 import { CheckCircle2, XCircle, BookOpen, SkipForward } from "lucide-react";
@@ -28,8 +29,23 @@ export function FeedbackPanel({
 }: WrongAnswerPanelProps) {
   const answerIsSpanish = Boolean(correctAnswer && looksSpanish(correctAnswer));
 
+  // Desktop ergonomics: press Enter to advance once feedback is open.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Enter" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "BUTTON") return;
+      e.preventDefault();
+      onContinue();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onContinue]);
+
   return (
     <div
+      role="status"
+      aria-live="polite"
       className={cn(
         "fixed inset-x-0 bottom-0 z-40 border-t px-4 pt-4 shadow-[0_-8px_30px_rgba(0,0,0,0.08)]",
         "pb-[max(1.5rem,env(safe-area-inset-bottom))] animate-slide-up",

@@ -92,7 +92,8 @@ export type ExerciseType =
   | "story-listen"
   | "dictation"
   | "conjugate"
-  | "dialogue";
+  | "dialogue"
+  | "spot-error";
 
 export type SkillKey =
   | "vocabulary"
@@ -315,6 +316,20 @@ export interface DialogueExercise extends ExerciseBase {
   turns: DialogueTurn[];
 }
 
+/** Tap the wrong word in a Spanish sentence, then pick its fix. */
+export interface SpotErrorExercise extends ExerciseBase {
+  type: "spot-error";
+  /** Sentence split into tappable words; `errorIndex` marks the mistake. */
+  tokens: string[];
+  errorIndex: number;
+  /** Replacement choices for the erroneous token (shuffled in UI). */
+  options: string[];
+  correctOptionIndex: number;
+  /** Corrected full sentence for display and audio playback. */
+  correctedSentence: string;
+  hint?: string;
+}
+
 export type Exercise =
   | TeachExercise
   | SelectExercise
@@ -328,7 +343,8 @@ export type Exercise =
   | StoryListenExercise
   | DictationExercise
   | ConjugateExercise
-  | DialogueExercise;
+  | DialogueExercise
+  | SpotErrorExercise;
 
 export interface Lesson {
   id: string;

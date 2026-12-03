@@ -81,6 +81,8 @@ export function skillsForExercise(exercise: Exercise): SkillKey[] {
       return ["reading", "grammar"];
     case "conjugate":
       return ["grammar", "writing"];
+    case "spot-error":
+      return ["grammar", "reading"];
     default:
       return ["vocabulary"];
   }

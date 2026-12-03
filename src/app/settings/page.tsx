@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, Check, RotateCcw } from "lucide-react";
+import { ArrowLeft, Check, Compass, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AuthControls } from "@/components/auth/auth-controls";
 import { SiteFooter } from "@/components/site-footer";
@@ -138,6 +138,13 @@ export default function SettingsPage() {
             Changes where Continue starts and which units count as optional
             review. Lessons you’ve finished stay finished.
           </p>
+          <Link
+            href="/placement"
+            className="mb-3 flex items-center justify-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-800 hover:bg-emerald-100"
+          >
+            <Compass className="h-4 w-4" />
+            Take adaptive placement check
+          </Link>
           <div className="grid gap-2">
             {STARTING_LEVELS.map((level) => {
               const current = user.startingLevel === level;

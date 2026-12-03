@@ -25,6 +25,8 @@ export function getCorrectAnswerDisplay(exercise: Exercise): string {
         .join(" → ");
     case "match-pairs":
       return exercise.pairs.map((p) => `${p.left} → ${p.right}`).join(" · ");
+    case "spot-error":
+      return exercise.correctedSentence;
     case "story-listen": {
       const q = exercise.questions[0];
       if (!q) return "";

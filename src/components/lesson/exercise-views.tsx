@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AccentBar } from "@/components/lesson/accent-bar";
 import { HintReveal } from "@/components/lesson/hint-reveal";
 import { playBakedClip, playPhraseOrWords } from "@/lib/audio";
 import { DialogueView } from "@/components/lesson/dialogue-view";
@@ -49,6 +50,7 @@ import type {
   MatchPairsExercise,
   SelectExercise,
   SituationalChooseExercise,
+  SpotErrorExercise,
   TapChipsExercise,
   TranslateExercise,
 } from "@/lib/types";
@@ -116,6 +118,30 @@ export function SelectView({
     setResult(null);
     setHintUsed(false);
   }, [exercise.id, exercise.options]);
+
+  // Desktop keyboard shortcuts: 1–4 select option, Enter checks.
+  useEffect(() => {
+    if (disabled) return;
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      if (e.key >= "1" && e.key <= "9") {
+        const idx = Number(e.key) - 1;
+        if (idx >= 0 && idx < displayOptions.length) {
+          e.preventDefault();
+          setSelected(idx);
+        }
+      } else if (e.key === "Enter" && selected !== null) {
+        e.preventDefault();
+        const correct =
+          displayOptions[selected]?.originalIndex === exercise.correctIndex;
+        setResult(correct ? "correct" : "wrong");
+        onSubmit(correct, hintUsed ? "unsure" : "certain", { hintUsed });
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [disabled, displayOptions, exercise.correctIndex, hintUsed, onSubmit, selected]);
 
   return (
     <div className="space-y-4">
@@ -416,6 +442,7 @@ export function TranslateView({
   const [nearMissUsed, setNearMissUsed] = useState(false);
   // Opened the hint this attempt → a correct answer counts as "unsure" for SRS.
   const [hintUsed, setHintUsed] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
   const toEnglish = exercise.direction === "es-en";
 
   useEffect(() => {
@@ -448,6 +475,7 @@ export function TranslateView({
         <HintReveal key={exercise.id} hint={exercise.hint} onReveal={() => setHintUsed(true)} />
       )}
       <input
+        ref={inputRef}
         type="text"
         value={value}
         disabled={disabled}
@@ -461,9 +489,17 @@ export function TranslateView({
         autoCorrect="off"
       />
       {!toEnglish && (
-        <p className="text-xs text-slate-500">
-          Accents are optional (e.g. perdón = perdon).
-        </p>
+        <>
+          <AccentBar
+            inputRef={inputRef}
+            value={value}
+            onChange={setValue}
+            disabled={disabled}
+          />
+          <p className="text-xs text-slate-500">
+            Accents are optional (e.g. perdón = perdon).
+          </p>
+        </>
       )}
       {nearMissUsed && (
         <div
@@ -519,6 +555,30 @@ export function ListeningChooseView({
     setResult(null);
     setHintUsed(false);
   }, [exercise.id, exercise.options]);
+
+  // Desktop keyboard shortcuts: 1–4 select option, Enter checks.
+  useEffect(() => {
+    if (disabled) return;
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      if (e.key >= "1" && e.key <= "9") {
+        const idx = Number(e.key) - 1;
+        if (idx >= 0 && idx < displayOptions.length) {
+          e.preventDefault();
+          setSelected(idx);
+        }
+      } else if (e.key === "Enter" && selected !== null) {
+        e.preventDefault();
+        const correct =
+          displayOptions[selected]?.originalIndex === exercise.correctIndex;
+        setResult(correct ? "correct" : "wrong");
+        onSubmit(correct, hintUsed ? "unsure" : "certain", { hintUsed });
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [disabled, displayOptions, exercise.correctIndex, hintUsed, onSubmit, selected]);
 
   useEffect(() => {
     if (hasMp3) {
@@ -802,6 +862,7 @@ export function FillBlankView({
   const [nearMissUsed, setNearMissUsed] = useState(false);
   // Opened the hint this attempt → a correct answer counts as "unsure" for SRS.
   const [hintUsed, setHintUsed] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
   const parts = exercise.template.split("___");
   const isCloze = exercise.type === "cloze";
   const cloze = isCloze ? (exercise as ClozeExercise) : null;
@@ -892,6 +953,7 @@ export function FillBlankView({
         <HintReveal key={exercise.id} hint={hintFor(exercise)} onReveal={() => setHintUsed(true)} />
       )}
       <input
+        ref={inputRef}
         type="text"
         value={value}
         disabled={disabled}
@@ -904,6 +966,12 @@ export function FillBlankView({
         autoCapitalize="off"
         autoCorrect="off"
         spellCheck={false}
+      />
+      <AccentBar
+        inputRef={inputRef}
+        value={value}
+        onChange={setValue}
+        disabled={disabled}
       />
       {nearMissUsed && (
         <div
@@ -941,6 +1009,7 @@ export function DictationView({
   const [nearMissUsed, setNearMissUsed] = useState(false);
   // Opened the hint this attempt → a correct answer counts as "unsure" for SRS.
   const [hintUsed, setHintUsed] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
   const voice: AudioVoice = "f";
   const src = exercise.audioSrc ?? audioSrcFor(exercise.audioText, voice);
   const rate = useLessonStore((s) => s.playbackRate);
@@ -1000,6 +1069,7 @@ export function DictationView({
         <HintReveal key={exercise.id} hint={exercise.hint} onReveal={() => setHintUsed(true)} />
       )}
       <input
+        ref={inputRef}
         type="text"
         value={value}
         disabled={disabled}
@@ -1012,6 +1082,12 @@ export function DictationView({
         autoCapitalize="off"
         autoCorrect="off"
         autoComplete="off"
+      />
+      <AccentBar
+        inputRef={inputRef}
+        value={value}
+        onChange={setValue}
+        disabled={disabled}
       />
       <p className="text-xs text-slate-500">
         Accents are optional. Replay as many times as you need.
@@ -1035,6 +1111,17 @@ export function DictationView({
       >
         {nearMissUsed ? "Check again" : "Check"}
       </Button>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => {
+          stopSpanishAudio();
+          onSubmit(false, undefined, { skipped: true });
+        }}
+        className="min-h-11 w-full touch-manipulation text-center text-sm font-semibold text-slate-500 hover:text-emerald-700 disabled:opacity-50"
+      >
+        Can&apos;t listen now? Skip
+      </button>
     </div>
   );
 }
@@ -1049,6 +1136,7 @@ export function ConjugateView({
   const [nearMissUsed, setNearMissUsed] = useState(false);
   // Opened the hint this attempt → a correct answer counts as "unsure" for SRS.
   const [hintUsed, setHintUsed] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
   // Set when the soft retry was a real form of the verb (wrong tense/person)
   // rather than a typo, so the message can say which.
   const [conjugateMiss, setConjugateMiss] = useState<ConjugateMiss | null>(null);
@@ -1124,6 +1212,7 @@ export function ConjugateView({
         <HintReveal key={exercise.id} hint={hintFor(exercise)} onReveal={() => setHintUsed(true)} />
       )}
       <input
+        ref={inputRef}
         type="text"
         value={value}
         disabled={disabled}
@@ -1136,6 +1225,12 @@ export function ConjugateView({
         autoCapitalize="off"
         autoCorrect="off"
         autoComplete="off"
+      />
+      <AccentBar
+        inputRef={inputRef}
+        value={value}
+        onChange={setValue}
+        disabled={disabled}
       />
       <p className="text-xs text-slate-500">Accents are optional.</p>
       {nearMissUsed && (
@@ -1154,6 +1249,115 @@ export function ConjugateView({
         onClick={check}
       >
         {nearMissUsed ? "Check again" : "Check"}
+      </Button>
+    </div>
+  );
+}
+
+export function SpotErrorView({
+  exercise,
+  disabled,
+  hideHints,
+  onSubmit,
+}: CommonProps & { exercise: SpotErrorExercise }) {
+  const [pickedToken, setPickedToken] = useState<number | null>(null);
+  const [pickedOption, setPickedOption] = useState<number | null>(null);
+  const [hintUsed, setHintUsed] = useState(false);
+  const [displayOptions, setDisplayOptions] = useState<
+    { text: string; originalIndex: number }[]
+  >([]);
+
+  useEffect(() => {
+    const items = exercise.options.map((text, originalIndex) => ({
+      text,
+      originalIndex,
+    }));
+    for (let i = items.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [items[i], items[j]] = [items[j], items[i]];
+    }
+    setDisplayOptions(items);
+    setPickedToken(null);
+    setPickedOption(null);
+    setHintUsed(false);
+  }, [exercise.id, exercise.options]);
+
+  const check = () => {
+    if (pickedToken === null || pickedOption === null) return;
+    const tokenOk = pickedToken === exercise.errorIndex;
+    const optionOk =
+      displayOptions[pickedOption]?.originalIndex === exercise.correctOptionIndex;
+    onSubmit(tokenOk && optionOk, hintUsed ? "unsure" : "certain", { hintUsed });
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-3xl border-2 border-slate-200 bg-slate-50 p-4">
+        <p className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">
+          1. Tap the word that doesn&apos;t fit
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {exercise.tokens.map((tok, i) => (
+            <button
+              key={`${tok}-${i}`}
+              type="button"
+              disabled={disabled}
+              onClick={() => setPickedToken(i)}
+              className={cn(
+                "min-h-11 touch-manipulation rounded-xl border-2 px-3 py-2 text-base font-bold transition-colors",
+                pickedToken === i
+                  ? "border-amber-500 bg-amber-50 text-amber-900 shadow-xs"
+                  : "border-slate-200 bg-white text-slate-800 hover:border-emerald-300"
+              )}
+            >
+              {tok}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {pickedToken !== null && (
+        <div className="space-y-2">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
+            2. Replace “{exercise.tokens[pickedToken]}” with:
+          </p>
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+            {displayOptions.map((opt, i) => (
+              <button
+                key={`${opt.text}-${opt.originalIndex}`}
+                type="button"
+                disabled={disabled}
+                onClick={() => setPickedOption(i)}
+                className={cn(
+                  "min-h-12 touch-manipulation rounded-2xl border-2 px-3 py-2.5 text-center text-base font-bold transition-colors",
+                  pickedOption === i
+                    ? "border-emerald-500 bg-emerald-50 text-emerald-900 shadow-xs"
+                    : "border-slate-200 bg-white text-slate-800 hover:border-slate-300"
+                )}
+              >
+                {opt.text}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {!hideHints && (
+        <HintReveal
+          key={exercise.id}
+          hint={exercise.hint}
+          label="Not sure? Get a hint"
+          onReveal={() => setHintUsed(true)}
+        />
+      )}
+
+      <Button
+        className="min-h-12 w-full touch-manipulation"
+        size="lg"
+        disabled={disabled || pickedToken === null || pickedOption === null}
+        onClick={check}
+      >
+        Check
       </Button>
     </div>
   );
@@ -1267,6 +1471,15 @@ export function ExerciseRenderer({
     case "conjugate":
       return (
         <ConjugateView
+          exercise={exercise}
+          disabled={disabled}
+          hideHints={hideHints}
+          onSubmit={onSubmit}
+        />
+      );
+    case "spot-error":
+      return (
+        <SpotErrorView
           exercise={exercise}
           disabled={disabled}
           hideHints={hideHints}

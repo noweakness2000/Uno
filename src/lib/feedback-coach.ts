@@ -50,6 +50,8 @@ export function enrichWrongExplanation(
       return `${base || "Match each Spanish item to its English meaning — look for roots you already know."}${answerBit}`;
     case "dialogue":
       return `${base || "One of your replies did not fit the situation."} Replay the conversation and watch how the other person answers each choice.`;
+    case "spot-error":
+      return `${base || "Read the sentence aloud and check verb agreement, prepositions, or gender."}${answerBit}`;
     case "story-listen":
       return `${base || "Replay the story and listen for the line that answers the question."}${answerBit}`;
     default:

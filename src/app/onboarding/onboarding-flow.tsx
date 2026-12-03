@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Sparkles, Target, User } from "lucide-react";
+import { ArrowRight, Compass, Sparkles, Target, User } from "lucide-react";
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
 import { DAILY_GOAL_OPTIONS, DEFAULT_DAILY_GOAL } from "@/lib/mock-data";
 import { useUserStore } from "@/store/user-store";
@@ -163,6 +164,13 @@ export function OnboardingFlow({ googleReady }: { googleReady: boolean }) {
             </button>
           ))}
         </div>
+        <Link
+          href="/placement"
+          className="mt-3 flex items-center justify-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-sm font-bold text-emerald-800 hover:bg-emerald-100/70"
+        >
+          <Compass className="h-4 w-4" />
+          Not sure? Take a quick 2-minute placement check
+        </Link>
       </section>
 
       <section className={CARD}>

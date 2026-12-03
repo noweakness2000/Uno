@@ -14,6 +14,7 @@ const DRILLABLE_TYPES = new Set<Exercise["type"]>([
   "conjugate",
   "dictation",
   "match-pairs",
+  "spot-error",
 ]);
 
 export interface WeakDrillOptions {
