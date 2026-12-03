@@ -1,51 +1,18 @@
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
-import { z } from "zod";
 import { auth } from "@/auth";
 import { getDb, hasDatabase } from "@/db";
 import { users } from "@/db/schema";
 import { isPlaceholderName } from "@/lib/display-name";
+import { progressSchema } from "@/lib/progress-schema";
 import { mergeSrsCards, type SrsCards } from "@/lib/srs";
 import { mergeStreakFields } from "@/lib/streak";
 
-const progressSchema = z.object({
-  displayName: z.string().min(1).max(64).optional(),
-  xp: z.number().int().min(0).optional(),
-  streak: z.number().int().min(0).optional(),
-  dailyGoal: z.number().int().min(1).max(500).optional(),
-  dailyXp: z.number().int().min(0).optional(),
-  lastStreakDate: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/)
-    .nullable()
-    .optional(),
-  localDate: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/)
-    .optional(),
-  startingLevel: z
-    .enum(["absolute_beginner", "some_words", "conversational_basics", "past_tense"])
-    .optional(),
-  onboardingComplete: z.boolean().optional(),
-  completedLessonIds: z.array(z.string()).optional(),
-  weakWordIds: z.array(z.string()).optional(),
-  archivedWordIds: z.array(z.string()).optional(),
-  gotItAt: z.record(z.string(), z.string()).optional(),
-  srsCards: z
-    .record(
-      z.string(),
-      z.object({
-        intervalDays: z.number(),
-        ease: z.number(),
-        dueAt: z.string(),
-        reps: z.number().int().min(0),
-        lastReviewedAt: z.string().optional(),
-      })
-    )
-    .optional(),
-  skippedUnitIds: z.array(z.string()).optional(),
-  recommendedUnitId: z.string().nullable().optional(),
-});
+const NO_STORE_HEADERS = {
+  "Cache-Control": "private, no-store, no-cache, max-age=0, must-revalidate",
+  "CDN-Cache-Control": "no-store",
+  "Cloudflare-CDN-Cache-Control": "no-store",
+};
 
 function publicName(
   displayName: string | null | undefined,
@@ -160,48 +127,54 @@ export async function GET() {
       .where(eq(users.id, session.user.id))
       .returning();
 
-    return NextResponse.json({
-      progress: {
-        id: updated.id,
-        name: publicName(updated.displayName, updated.name),
-        xp: updated.xp,
-        streak: updated.streak,
-        dailyGoal: updated.dailyGoal,
-        dailyXp: updated.dailyXp,
-        lastStreakDate: updated.lastStreakDate,
-        startingLevel: updated.startingLevel,
-        onboardingComplete: updated.onboardingComplete,
-        completedLessonIds: updated.completedLessonIds ?? [],
-        weakWordIds: updated.weakWordIds ?? [],
-        archivedWordIds: updated.archivedWordIds ?? [],
-        gotItAt: updated.gotItAt ?? {},
-        srsCards: updated.srsCards ?? {},
-        skippedUnitIds: updated.skippedUnitIds ?? [],
-        recommendedUnitId: updated.recommendedUnitId,
+    return NextResponse.json(
+      {
+        progress: {
+          id: updated.id,
+          name: publicName(updated.displayName, updated.name),
+          xp: updated.xp,
+          streak: updated.streak,
+          dailyGoal: updated.dailyGoal,
+          dailyXp: updated.dailyXp,
+          lastStreakDate: updated.lastStreakDate,
+          startingLevel: updated.startingLevel,
+          onboardingComplete: updated.onboardingComplete,
+          completedLessonIds: updated.completedLessonIds ?? [],
+          weakWordIds: updated.weakWordIds ?? [],
+          archivedWordIds: updated.archivedWordIds ?? [],
+          gotItAt: updated.gotItAt ?? {},
+          srsCards: updated.srsCards ?? {},
+          skippedUnitIds: updated.skippedUnitIds ?? [],
+          recommendedUnitId: updated.recommendedUnitId,
+        },
       },
-    });
+      { headers: NO_STORE_HEADERS }
+    );
   }
 
-  return NextResponse.json({
-    progress: {
-      id: row.id,
-      name: publicName(row.displayName, row.name),
-      xp: row.xp,
-      streak: row.streak,
-      dailyGoal: row.dailyGoal,
-      dailyXp: row.dailyXp,
-      lastStreakDate: row.lastStreakDate,
-      startingLevel: row.startingLevel,
-      onboardingComplete: row.onboardingComplete,
-      completedLessonIds: row.completedLessonIds ?? [],
-      weakWordIds: row.weakWordIds ?? [],
-      archivedWordIds: row.archivedWordIds ?? [],
-      gotItAt: row.gotItAt ?? {},
-      srsCards: row.srsCards ?? {},
-      skippedUnitIds: row.skippedUnitIds ?? [],
-      recommendedUnitId: row.recommendedUnitId,
+  return NextResponse.json(
+    {
+      progress: {
+        id: row.id,
+        name: publicName(row.displayName, row.name),
+        xp: row.xp,
+        streak: row.streak,
+        dailyGoal: row.dailyGoal,
+        dailyXp: row.dailyXp,
+        lastStreakDate: row.lastStreakDate,
+        startingLevel: row.startingLevel,
+        onboardingComplete: row.onboardingComplete,
+        completedLessonIds: row.completedLessonIds ?? [],
+        weakWordIds: row.weakWordIds ?? [],
+        archivedWordIds: row.archivedWordIds ?? [],
+        gotItAt: row.gotItAt ?? {},
+        srsCards: row.srsCards ?? {},
+        skippedUnitIds: row.skippedUnitIds ?? [],
+        recommendedUnitId: row.recommendedUnitId,
+      },
     },
-  });
+    { headers: NO_STORE_HEADERS }
+  );
 }
 
 /** Merge local demo progress into DB (best-effort max/union). */
@@ -304,24 +277,27 @@ export async function PUT(req: Request) {
     .where(eq(users.id, session.user.id))
     .returning();
 
-  return NextResponse.json({
-    progress: {
-      id: updated.id,
-      name: publicName(updated.displayName, updated.name),
-      xp: updated.xp,
-      streak: updated.streak,
-      dailyGoal: updated.dailyGoal,
-      dailyXp: updated.dailyXp,
-      lastStreakDate: updated.lastStreakDate,
-      startingLevel: updated.startingLevel,
-      onboardingComplete: updated.onboardingComplete,
-      completedLessonIds: updated.completedLessonIds ?? [],
-      weakWordIds: updated.weakWordIds ?? [],
-      archivedWordIds: updated.archivedWordIds ?? [],
-      gotItAt: updated.gotItAt ?? {},
-      srsCards: updated.srsCards ?? {},
-      skippedUnitIds: updated.skippedUnitIds ?? [],
-      recommendedUnitId: updated.recommendedUnitId,
+  return NextResponse.json(
+    {
+      progress: {
+        id: updated.id,
+        name: publicName(updated.displayName, updated.name),
+        xp: updated.xp,
+        streak: updated.streak,
+        dailyGoal: updated.dailyGoal,
+        dailyXp: updated.dailyXp,
+        lastStreakDate: updated.lastStreakDate,
+        startingLevel: updated.startingLevel,
+        onboardingComplete: updated.onboardingComplete,
+        completedLessonIds: updated.completedLessonIds ?? [],
+        weakWordIds: updated.weakWordIds ?? [],
+        archivedWordIds: updated.archivedWordIds ?? [],
+        gotItAt: updated.gotItAt ?? {},
+        srsCards: updated.srsCards ?? {},
+        skippedUnitIds: updated.skippedUnitIds ?? [],
+        recommendedUnitId: updated.recommendedUnitId,
+      },
     },
-  });
+    { headers: NO_STORE_HEADERS }
+  );
 }

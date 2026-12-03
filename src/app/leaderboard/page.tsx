@@ -11,7 +11,6 @@ import { flushProgressToServer } from "@/components/auth/progress-sync";
 
 type Entry = {
   rank: number;
-  id: string;
   name: string;
   xp: number;
   streak: number;
@@ -159,7 +158,7 @@ export default function LeaderboardPage() {
           </div>
           <ul className="space-y-2">
             {entries.map((entry) => (
-              <li key={entry.id}>
+              <li key={entry.rank}>
                 <div
                   className={cn(
                     "grid grid-cols-[2.5rem_1fr_auto_auto] items-center gap-2 rounded-2xl border px-3 py-3",

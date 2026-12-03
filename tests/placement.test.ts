@@ -2,7 +2,13 @@ import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 
 import { DEMO_USER, UNITS } from "@/lib/mock-data";
-import { getRecommendedLessonId, suggestsIntermediate } from "@/lib/placement";
+import {
+  getPlacementBanner,
+  getRecommendedLessonId,
+  recommendedUnitForLevel,
+  skippedUnitsForLevel,
+  suggestsIntermediate,
+} from "@/lib/placement";
 import type { DemoUser } from "@/lib/types";
 
 const newBeginner = (completedLessonIds: string[]): DemoUser => ({
@@ -31,5 +37,41 @@ describe("every unit is open; placement only recommends", () => {
       UNITS.map((u) => u.level),
       ["A1", "A1", "A1", "A2", "A2", "A2", "A2", "A2", "A2", "A2–B1", "A2"]
     );
+  });
+
+  test("maps starting levels to recommended and skipped units", () => {
+    assert.equal(recommendedUnitForLevel("absolute_beginner"), "unit-1");
+    assert.equal(recommendedUnitForLevel("some_words"), "unit-2");
+    assert.equal(recommendedUnitForLevel("conversational_basics"), "unit-4");
+    assert.equal(recommendedUnitForLevel("past_tense"), "unit-7");
+
+    assert.deepEqual(skippedUnitsForLevel("absolute_beginner"), []);
+    assert.deepEqual(skippedUnitsForLevel("some_words"), []);
+    assert.deepEqual(skippedUnitsForLevel("conversational_basics"), [
+      "unit-1",
+      "unit-2",
+      "unit-3",
+    ]);
+    assert.deepEqual(skippedUnitsForLevel("past_tense"), [
+      "unit-1",
+      "unit-2",
+      "unit-3",
+      "unit-4",
+      "unit-5",
+      "unit-6",
+    ]);
+  });
+
+  test("routes Continue to the right first lesson for intermediate starts", () => {
+    const pastUser: DemoUser = {
+      ...DEMO_USER,
+      startingLevel: "past_tense",
+      recommendedUnitId: "unit-7",
+      skippedUnitIds: skippedUnitsForLevel("past_tense"),
+      completedLessonIds: [],
+    };
+    assert.equal(getRecommendedLessonId(pastUser), "u7-l1");
+    assert.equal(suggestsIntermediate(pastUser), true);
+    assert.match(getPlacementBanner(pastUser) ?? "", /Unit 7/);
   });
 });

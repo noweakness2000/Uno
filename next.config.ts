@@ -65,14 +65,61 @@ function resolveAppVersion(): string {
   return `0.${String(count).padStart(3, "0")}`;
 }
 
+const isProd = process.env.NODE_ENV === "production";
+
+function buildSecurityHeaders() {
+  const cspDirectives = [
+    "default-src 'self'",
+    // Next.js 15 App Router emits inline hydration scripts and styles;
+    // dev mode also uses eval for Fast Refresh.
+    isProd
+      ? "script-src 'self' 'unsafe-inline'"
+      : "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https://lh3.googleusercontent.com",
+    "font-src 'self' data:",
+    "media-src 'self' blob:",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "frame-ancestors 'none'",
+    "form-action 'self' https://accounts.google.com",
+  ];
+
+  const headers = [
+    { key: "Content-Security-Policy", value: cspDirectives.join("; ") },
+    { key: "X-Content-Type-Options", value: "nosniff" },
+    { key: "X-Frame-Options", value: "DENY" },
+    { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+    {
+      key: "Permissions-Policy",
+      value: "camera=(), microphone=(), geolocation=(), payment=()",
+    },
+  ];
+
+  if (isProd) {
+    headers.push({
+      key: "Strict-Transport-Security",
+      value: "max-age=31536000; includeSubDomains",
+    });
+  }
+
+  return headers;
+}
+
 const nextConfig: NextConfig = {
   output: "standalone",
+  poweredByHeader: false,
   env: {
     NEXT_PUBLIC_APP_VERSION: resolveAppVersion(),
     NEXT_PUBLIC_GIT_SHA: resolveGitSha(),
   },
   async headers() {
     return [
+      {
+        source: "/(.*)",
+        headers: buildSecurityHeaders(),
+      },
       {
         source: "/api/auth/:path*",
         headers: [

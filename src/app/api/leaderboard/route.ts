@@ -3,28 +3,25 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { auth } from "@/auth";
 import { getDb, hasDatabase } from "@/db";
 import { accounts, users } from "@/db/schema";
-import { isPlaceholderName } from "@/lib/display-name";
+import { formatLeaderboardEntries } from "@/lib/leaderboard";
 
 const LIMIT = 50;
 
-function publicDisplayName(
-  displayName: string | null | undefined,
-  oauthName: string | null | undefined
-): string {
-  if (!isPlaceholderName(displayName)) return displayName!.trim();
-  if (!isPlaceholderName(oauthName)) return oauthName!.trim();
-  return "Learner";
-}
+const NO_STORE_HEADERS = {
+  "Cache-Control": "private, no-store, no-cache, max-age=0, must-revalidate",
+  "CDN-Cache-Control": "no-store",
+  "Cloudflare-CDN-Cache-Control": "no-store",
+};
 
 /**
  * Public leaderboard — Google OAuth users only (join accounts.provider = google).
- * Demo/local/anonymous never appear. No emails or secrets. Motivational only.
+ * Demo/local/anonymous never appear. No internal IDs, emails, or secrets. Motivational only.
  */
 export async function GET() {
   if (!hasDatabase()) {
     return NextResponse.json(
-      { error: "Database unavailable", entries: [], meId: null },
-      { status: 503 }
+      { error: "Database unavailable", entries: [] },
+      { status: 503, headers: NO_STORE_HEADERS }
     );
   }
 
@@ -51,14 +48,10 @@ export async function GET() {
     .orderBy(desc(users.xp), desc(users.streak))
     .limit(LIMIT);
 
-  const entries = rows.map((row, index) => ({
-    rank: index + 1,
-    id: row.id,
-    name: publicDisplayName(row.displayName, row.name),
-    xp: row.xp,
-    streak: row.streak,
-    isMe: meId != null && row.id === meId,
-  }));
+  const entries = formatLeaderboardEntries(rows, meId);
 
-  return NextResponse.json({ entries, meId, limit: LIMIT });
+  return NextResponse.json(
+    { entries, limit: LIMIT },
+    { headers: NO_STORE_HEADERS }
+  );
 }
