@@ -28,6 +28,8 @@ if (isGoogleAuthConfigured()) {
     Google({
       clientId: process.env.AUTH_GOOGLE_ID!,
       clientSecret: process.env.AUTH_GOOGLE_SECRET!,
+      // PKCE (encrypted HttpOnly cookie) + state for defense-in-depth OAuth binding.
+      checks: ["pkce", "state"],
     })
   );
 }
@@ -73,6 +75,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   },
   pages: {
     signIn: "/login",
+    error: "/login",
   },
   providers,
   events: {

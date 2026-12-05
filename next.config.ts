@@ -72,10 +72,17 @@ function resolveAppVersion(): string {
 const SECURITY_HEADERS = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  // No framing (clickjacking). X-Frame-Options covers older browsers. The
-  // CSP deliberately has only this directive, so it can't block app scripts.
+  // No framing (clickjacking). X-Frame-Options covers older browsers.
+  // object-src 'none' and base-uri 'self' add defense-in-depth without
+  // blocking Next.js 15 App Router hydration scripts.
   { key: "X-Frame-Options", value: "DENY" },
-  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+  {
+    key: "Content-Security-Policy",
+    value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
+  },
+  // allow-popups keeps Google OAuth flows smooth while isolating cross-origin openers.
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
+  { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
   // microphone=(self) keeps the planned speaking exercises possible.
   {
     key: "Permissions-Policy",

@@ -83,9 +83,8 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-base font-bold text-slate-900">Where it runs</h2>
           <p className="mt-2">
-            Broto is self-hosted on our own infrastructure (including an Unraid
-            home-lab style setup). Account and progress data live in our
-            Postgres database for the signed-in experience.
+            Broto is self-hosted on private infrastructure. Account and progress
+            data are stored in our database for the signed-in experience.
           </p>
         </section>
 
